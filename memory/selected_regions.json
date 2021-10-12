@@ -1,0 +1,23 @@
+[
+    {
+        "name": "health",
+        "region": "193,113,266,13",
+        "dominant": "83.90185,42.522324,40.99461",
+        "reference_max_bw": "5583",
+        "complexity": "single"
+    },
+    {
+        "name": "fp",
+        "region": "193,130,171,14",
+        "dominant": "44.526375,43.86811,83.856384",
+        "reference_max_bw": "3519",
+        "complexity": "single"
+    },
+    {
+        "name": "souls",
+        "region": "1745,1017,15,24,1757,1014,19,24,1776,1014,14,24,1790,1011,19,24",
+        "dominant": "NULL",
+        "reference_max_bw": "NULL",
+        "complexity": "multi"
+    }
+]

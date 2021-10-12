@@ -1,0 +1,17 @@
+├─ c:\Users\Mu\Documents\github\mu0\understand\process.py line 14: FIXME :Update this ^^^
+├─ TODO
+│  ├─ c:\Users\Mu\Documents\github\mu0\act\play.py line 90: TODO Update above to reflect fastai syntax
+│  └─ c:\Users\Mu\Documents\github\mu0\understand\process.py line 44: TODO Fix timestamps (or delete this comment block)
+└─ MU
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 108: MU 
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 109: MU def abstract_digit(self):
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 110: MU 0. from fastai.vision.all import *
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 111: MU 0. import cv2
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 112: MU 0. import pandas as pd
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 113: MU 0. Download MNIST dataset using FastAI's API (if not already present)
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 114: MU 0. Create an image classification model using the MNIST dataset
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 115: MU 0. Load a directory of image and create an ImageDataLoader
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 116: MU 0. Perform inference on all of the images in the ImageDataLoader and store the predictions
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 117: MU 0. Create a dataframe using the image names, as well as their predicted values
+   ├─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 118: MU 0. Save that dataframe as a csv
+   └─ c:\Users\Mu\Documents\github\mu0\understand\abstract.py line 119: MU 
