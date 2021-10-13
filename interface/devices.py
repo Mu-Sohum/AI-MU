@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 import sys
 import array
 from fastai.vision.all import *
@@ -11,18 +10,26 @@ from skimage.io import imread
 import glob
 import matplotlib.pyplot as plt
 import matplotlib.image as mpimg
-from natsort import natsorted
 from inputs import get_gamepad
 import math
 import threading
-from pathlib import Path
-import win32gui, win32ui, win32con, win32api
+from pathlib import PurePath
 import cv2
 import logging
 from logging import info
+from pyPS4Controller.controller import Controller
 
 from pdb import set_trace as trace
 
+#TODO: implement pyPS4Controller https://pypi.org/project/pyPS4Controller/
+class PS4Controller(Controller):
+
+    def __init__(self, **kwargs):
+        Controller.__init__(self, **kwargs)
+        
+
+
+controller = PS4Controller(interface="/dev/input/js0", connecting_using_ds4drv=False)
 
 class XboxController(object):
     MAX_TRIG_VAL = math.pow(2, 8)

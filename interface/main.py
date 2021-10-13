@@ -17,14 +17,15 @@ import memorize.shortterm as short_term
 import memorize.longterm as long_term
 import understand.abstract as abstract
 from understand.process import Concretization
+from .test import PS4Controller
 
 
 class UI():
     def __init__(self):
         self.directory=GameDirectory()
         info(f'App directory: {self.directory.APP_ROOT}')
-        self.controller=Controller()
-
+        # self.controller=Controller()
+        self.controller = PS4Controller(interface="/dev/input/js0", connecting_using_ds4drv=False)
         self.VIEW = False
         self.RECORDING = False
         self.MEMORY = object
