@@ -14,7 +14,11 @@ elements/
 
 # Compiled Python bytecode
 *.py[cod]
-AI-MU
+AI-MU/bin
+AI-MU/include
+AI-MU/lib
+AI-MU/lib64
+AI-MU/pyvenv.cfg
 # Log files
 *.log
 
