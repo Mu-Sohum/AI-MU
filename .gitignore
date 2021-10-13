@@ -14,7 +14,7 @@ elements/
 
 # Compiled Python bytecode
 *.py[cod]
-./AI-MU
+AI-MU
 # Log files
 *.log
 
