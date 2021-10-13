@@ -98,17 +98,16 @@ class UI():
                 self.short_term_memory.timestamps.append(self.short_term_memory.tick)
             else:
                 pass
-            if self.VIEW:
-                cv2.imshow('Computer Vision', self.short_term_memory.input_image)
-            else:
-                pass
             gui.render_dearpygui_frame()
         gui.cleanup_dearpygui()
 
     # Computer Vision
     def show_cv(self):
         print('VIEWING Computer Vision...')
-        self.VIEW=True
+        cv2.imshow('Computer Vision', self.short_term_memory.input_image)
+        print('Press Q and click Hide to exit')
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            pass
     def stop_cv(self):
         try:
             cv2.destroyWindow('Computer Vision')

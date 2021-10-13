@@ -15,7 +15,7 @@ class Abstraction():
         self.df=DF()
         self.temporal_frame=DF()
 
-    def abstract_dominant_color(self, n_colors=2):
+    def abstract_dominant_color(self, n_colors=3):
         """Abstract the dominant color in an image
             Note: This assumes self.image is defined.
             input: int, n the number of colours to choose from
@@ -29,6 +29,8 @@ class Abstraction():
         _, self.counts = np.unique(labels, return_counts=True)
         self.dominant = self.palette[np.argmax(self.counts)]
         info(f'dominant pixel values: {self.dominant}')
+        trace()
+        #TODO: Get the color palette and use that to make a binary image, rather than dominant color
         return self.dominant
     
     def abstract_average_color(self):

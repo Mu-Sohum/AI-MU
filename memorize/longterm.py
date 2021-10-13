@@ -50,9 +50,7 @@ class Memory():
         """Commit element object to memory.
         input: element 
         output: reference_image_color,bw
-                element_object.pickle (for storing element properties)"""
-        # Define and create the output directory
-        element.get_element_abstractions()
+                image for images in element.images"""
         element.commit_element_reference_images_to_memory()
         element.commit_element_images_to_memory()
     

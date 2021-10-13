@@ -41,11 +41,6 @@ class Concretization():
         data = pd.read_csv(self.data_csv)
         self.df_named=data.set_axis(header,axis=1,inplace=False)
 
-        #TODO Fix timestamps (or delete this comment block)
-        # self.df_timestamps=DF(self.timestamps, columns=["Timestamp"])
-        # self.df_timestamps=self.df_timestamps[:-1] # Remove last timestamp to maintain shape
-        # self.df_indexed=self.df_named.set_index(self.df_timestamps.Timestamp)
-
         print(f'Creating human readable {self.percieved}.....')
         self.df_named.to_csv(self.percieved, index=True)
     
@@ -70,9 +65,7 @@ class Concretization():
         if element.values != []:
             output = element.element_dir/f'{element.name}.csv'
             element_to_append = DF(element.values, columns=[f'{element.name}'])
-            #FIXME
-            # element_to_append=element_to_append[:-1] # Remove last row to maintain shape
-            # element_to_append=element_to_append.set_index(self.df_timestamps.Timestamp)
+            #FIXME: Set values above ~150 to 0 and above 100 but below 120 to 100
             element_to_append.to_csv(output, index=False)
         else:
             pass
