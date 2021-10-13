@@ -3,7 +3,11 @@ class GameDirectory():
     def __init__(self) -> None:
         self.APP_ROOT=Path(__file__).parents[1]
         self.MEMORY_DIR = self.APP_ROOT/"memory"
+        self.MEMORY_DIR.mkdir(parents=True,exist_ok=True)
         self.DATA_DIR = self.MEMORY_DIR/'data'
+        self.DATA_DIR.mkdir(parents=True,exist_ok=True)
+        self.ELEMENTS_DIR=self.MEMORY_DIR/'elements'
+        self.ELEMENTS_DIR.mkdir(parents=True,exist_ok=True)
         GAME=0
         GAME_DIR=self.DATA_DIR/f"GAME_{GAME}"
         try:

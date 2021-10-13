@@ -1,37 +1,16 @@
 #!/usr/bin/env python
-import sys
-import array
-from fastai.vision.all import *
-import numpy as np
-import pandas as pd
-from skimage.color import rgb2gray
-from skimage.transform import resize
-from skimage.io import imread
-import glob
-import matplotlib.pyplot as plt
-import matplotlib.image as mpimg
 from inputs import get_gamepad
 import math
 import threading
-from pathlib import PurePath
-import cv2
-import logging
-from logging import info
-from pyPS4Controller.controller import Controller
 
 from pdb import set_trace as trace
-
-#TODO: implement pyPS4Controller https://pypi.org/project/pyPS4Controller/
-class PS4Controller(Controller):
-
-    def __init__(self, **kwargs):
-        Controller.__init__(self, **kwargs)
-        
-
-
-controller = PS4Controller(interface="/dev/input/js0", connecting_using_ds4drv=False)
-
 class XboxController(object):
+    """XBox360 Controller object
+    usage: Initialise a new Controller object
+    listen to controller using controller.read()
+    plot/store data stream
+    
+    outputs: Array of length 20, the main buttons and the activation values."""
     MAX_TRIG_VAL = math.pow(2, 8)
     MAX_JOY_VAL = math.pow(2, 15)
 

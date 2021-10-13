@@ -4,7 +4,7 @@ from logging import info
 from cv2 import imshow as show
 import dearpygui.dearpygui as gui
 from .configure import GameDirectory
-from .devices import XboxController as Controller
+# from devices import XboxController as Controller
 import cv2
 import numpy as np
 import time
@@ -17,7 +17,7 @@ import memorize.shortterm as short_term
 import memorize.longterm as long_term
 import understand.abstract as abstract
 from understand.process import Concretization
-from .test import PS4Controller
+from .devices.ps4 import PS4Controller
 
 
 class UI():
