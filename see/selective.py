@@ -36,9 +36,9 @@ class Element(object):
         print(f'Region selected: {self.region}')
         self.reference_image_color = self.see_region()
         self.abstraction.image=self.reference_image_color
-        self.dominant = self.abstraction.abstract_dominant_color()
+        self.dominant = self.abstraction.abstract_dominant_colors()
         print(f'Dominant color: {self.dominant}')
-        self.reference_image_bw = self.abstraction.abstract_binary_image()
+        self.reference_image_bw = self.abstraction.abstract_binary_image_dominant()
         self.average_color = self.abstraction.abstract_average_color()
         print(f'Average color: {self.average_color}')
         self.abstraction.reference_image_bw = self.reference_image_bw
@@ -56,9 +56,9 @@ class Element(object):
             info(f'Image: {image_file}')
             if self.type=='progress_bar':
                 self.abstraction.image=image
-                self.dominant = self.abstraction.abstract_dominant_color()
-                self.abstraction.bw_image=self.abstraction.abstract_binary_image()
+                self.abstraction.dominant=self.dominant
                 self.abstraction.reference_max_bw=self.reference_max_bw
+                self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant()
                 value=self.abstraction.abstract_binary_ratio()
                 self.values.append(value)
                 self.image_files.append(str(image_file))
@@ -95,9 +95,9 @@ class ElementCluster(Element):
         self.name=''
         self.max_height=0
         self.elements=[]
+        self.fromCenter=False
 
     def build_cluster(self):
-        self.length=len(self.regions)
         for idx, region in enumerate(self.regions):
             _element=Element()
             _element.name=f'{self.name}_{idx}'
@@ -109,12 +109,14 @@ class ElementCluster(Element):
             setattr(self,f'{_element.name}',_element)
             self.elements.append(_element.name)
 
-    def pay_attention_to_cluster(self,n=3):
+    def pay_attention_to_cluster(self):
         # (each time the Select Multi button is clicked, a new cluster object is created)
         self.regions = cv2.selectROIs(self.name, self.input_image, self.fromCenter)
-        self.max_height = max(self.regions,key=itemgetter(1))[n]
-        info(f'Image selection cluster max height: {self.max_height}')
         if not (0,0,0,0) in self.regions:
+            self.length=len(self.regions)
+            print(f'Elements in cluster: {self.length}')
+            self.max_height = max(self.regions,key=itemgetter(1))[3]
+            print(f'Image selection cluster max height: {self.max_height}')
             self.complexity='multi'
             self.build_cluster()
         cv2.destroyAllWindows()
@@ -127,12 +129,12 @@ class ElementCluster(Element):
             self.complexity='single'
             region_width=region[2]//n
             for i in range(n):
-                region_segment=tuple(0,0,0,0)
+                region_segment=[0,0,0,0]
                 region_segment[0]=region[0]+i*region_width 
                 region_segment[1]=region[1]
                 region_segment[2]=region_width
                 region_segment[3]=region[3]
-                self.regions[i]=region_segment
+                self.regions.append(tuple(region_segment))
             self.build_cluster()
 
         cv2.destroyAllWindows()

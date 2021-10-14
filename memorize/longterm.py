@@ -48,24 +48,13 @@ class Memory():
 
     def commit_element_to_memory(self, element:Element):
         """Commit element object to memory.
-        input: element 
+            Note: This deals with clusters as well, 
+            because each ElementCluster creates an Element object
+            using one of the selected regions.
+        input: Element object 
         output: reference_image_color,bw
-                image for images in element.images"""
+                image for images in element.images, with the appropriate transformations applied to each image."""
         element.commit_element_reference_images_to_memory()
         element.commit_element_images_to_memory()
-    
-
-    def commit_element_cluster_to_memory(self, cluster:ElementCluster):
-        """Commit element objects to memory.
-        input: cluster of elements 
-        output: reference_image_color,bw
-                element_object.pickle (for storing element properties)
-                for each element in the element cluster.
-        """
-
-        for idx in range(cluster.length):
-           element_name = f'{cluster.name}_{idx}'
-           element = getattr(cluster,element_name)
-           self.commit_element_to_memory(element)
 
 

@@ -46,6 +46,14 @@ class Concretization():
     
 
     def concretize_temporal_frame(self):
+        """Apply a rolling inverse triangulation to all input values.
+           This creates a temporal frame through abstraction.
+           A window input is selected on each instance of a binary input's value being 1.
+           The preceding n frames will then have their values modified to increase the weight
+           of that action BEFORE the event prompting that actions occurs.
+           This is based on human reaction time.
+           The AI needs to understand that the frames preceding an event are what trigger the event,
+           not the frames during or after the event."""
         self.temporal=self.GAME_DIR/'human_readable_temporal_frame.csv'
         temporal_frame = Abstraction()
         temporal_frame.df = self.df_named
@@ -61,15 +69,17 @@ class Concretization():
                 element.csv, timestamped dataframe with a single column of the abstracted values
                              of the corresponding image. 
         """
-        print(f'Processing {element.name}...')
-        if element.values != []:
-            output = element.element_dir/f'{element.name}.csv'
-            element_to_append = DF(element.values, columns=[f'{element.name}'])
-            #FIXME: Set values above ~150 to 0 and above 100 but below 120 to 100
-            element_to_append.to_csv(output, index=False)
+        if element.complexity=='single':
+            print(f'Processing {element.name}...')
+            if element.values != []:
+                output = element.element_dir/f'{element.name}.csv'
+                element_to_append = DF(element.values, columns=[f'{element.name}'])
+                element_to_append.to_csv(output, index=False)
+                setattr(self, element.name,element_to_append)
+            else:
+                pass
         else:
-            pass
-        setattr(self, element.name,element_to_append)
+            print('Cluster element')
         ELEMENTS_DIR=self.GAME_DIR.parents[1]/'elements'
         ELEMENTS_DIR.mkdir(parents=True,exist_ok=True)
         pickled=ELEMENTS_DIR/f'{element.name}.pickle'
@@ -93,7 +103,7 @@ class Concretization():
                 _data = df[f'{element}']
                 self.df_temporal = self.df_temporal.join(_data)
             except AttributeError as error:
-                print(f'{element} has no values to append. Hence, {error}')
+                print(f'{element} has no values to merge. Hence, {error}')
                 pass
     
         self.df_temporal.to_csv(self.GAME_DIR/f'human_readable_ammended.csv', index=False)

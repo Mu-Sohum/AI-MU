@@ -28,7 +28,6 @@ class UI():
         self.controller = PS4Controller(interface="/dev/input/js0", connecting_using_ds4drv=False)
         self.VIEW = False
         self.RECORDING = False
-        self.MEMORY = object
         self.viewport = gui.create_viewport(title='AI-MU', width=800, height=600)
 
         self.sight=Sight()
@@ -48,8 +47,42 @@ class UI():
         self.concretization.GAME_DIR=self.directory.GAME_DIR
 
         self.pickle = self.directory.MEMORY_DIR/'elements'/'main.pickle'
+        self.available_types=["progress_bar", "score"]
+        try:
+            print('Looking for saved elements...')
+            self.load_elements()
+        except FileNotFoundError as error:
+            print(f'{error} - No {self.pickle} found. Starting fresh...')
+            pass
 
-        self.main_window() 
+        self.main_window()
+
+    def __reinit__(self):
+        self.directory=GameDirectory()
+        info(f'App directory: {self.directory.APP_ROOT}')
+        # self.controller=Controller()
+        self.VIEW = False
+        self.RECORDING = False
+
+        self.sight=Sight()
+        self.abstraction=abstract.Abstraction()
+
+        self.short_term_memory=short_term.Memory()
+        self.short_term_memory.GAME=self.directory.GAME
+        self.short_term_memory.GAME_DIR=self.directory.GAME_DIR
+        self.short_term_memory.input_image=self.sight.watch_this_screen()
+
+        self.long_term_memory=long_term.Memory()
+        self.long_term_memory.GAME=self.directory.GAME
+        self.long_term_memory.GAME_DIR=self.directory.GAME_DIR
+        self.long_term_memory.data_csv=self.directory.GAME_DIR/'data.csv'
+
+        self.concretization=Concretization()
+        self.concretization.GAME_DIR=self.directory.GAME_DIR
+
+        self.pickle = self.directory.MEMORY_DIR/'elements'/'main.pickle'
+        self.load_elements()
+
     def main_window(self):
         """
         Main window for the Artificial Intelligence and Machine-learning User-interface.
@@ -58,28 +91,39 @@ class UI():
         gui.setup_dearpygui(viewport=self.viewport)
         ###/MAIN PANEL###
         with gui.window(id="master", label="Master") as master:
+            #TITLE
             gui.add_text("Artificial Intelligence and Machine-learning User-interface")
+            #PLOT
             gui.add_simple_plot(min_scale=-1.0, max_scale=1.0, width=400,height=300, id="input_plot")
-            gui.add_button(id='record',label="Record",callback=self.start_recording)
+            #ELEMENTS
+            gui.add_input_text(id='element_name',hint='Element name...',width=130)
             gui.add_same_line(spacing=10)
-            gui.add_button(id='stop',label="Stop Recording",callback=self.stop_recording)
-
-            gui.add_button(id='show_cv',label="Show Computer Vision",callback=self.show_cv)
+            gui.add_input_text(id='element_type',hint='Element type...',width=130)
             gui.add_same_line(spacing=10)
-            gui.add_button(id='hide_cv',label="Hide Computer Vision", callback=self.stop_cv)
+            gui.add_input_text(id='element_sections',hint='Sections...',width=130)
+            gui.add_button(id='select_element',label="Select Element",width=130,callback=self.select_element)
             gui.add_same_line(spacing=10)
-            gui.add_button(id='configure_cv',label="Configure Computer Vision")
-
-            gui.add_input_text(id='region_name',hint='Element name...',width=130)
+            #CLUSTERS
+            gui.add_button(id='select_element_cluster',label="Select Cluster",width=130,callback=self.select_cluster)
             gui.add_same_line(spacing=10)
-            gui.add_button(id='select_region',label="Select Element",callback=self.select_element)
-
-            gui.add_input_text(id='cluster_name',hint='Cluster name...',width=130)
+            gui.add_button(id='select_element_grid',label="Select Grid",width=130,callback=self.select_grid)
+            #CONFIG
+            gui.add_button(id='save_elements',label="Save Elements",width=130,callback=self.save_elements)
             gui.add_same_line(spacing=10)
-            gui.add_button(id='select_region_multi',label="Select Element (cluster)")
-
-            gui.add_button(id='load_elements',label="Load Elements",callback=self.load_elements)
-            gui.add_button(id='debug',label="Debug",callback=gui.show_debug)
+            gui.add_button(id='load_elements',label="Load Elements",width=130,callback=self.load_elements)
+            #RECORD
+            gui.add_button(id='record',label="Record",width=130,callback=self.start_recording)
+            gui.add_same_line(spacing=10)
+            gui.add_button(id='stop',label="Stop Recording",width=130,callback=self.stop_recording)
+            #SHOW FIXME: This doesn't work on linux.
+            # gui.add_button(id='show_cv',label="Show CV",width=130,callback=self.show_cv)
+            # gui.add_same_line(spacing=10)
+            # gui.add_button(id='hide_cv',label="Hide CV",width=130,callback=self.stop_cv)
+            #DEBUG
+            gui.add_button(id='debug',label="Debug",width=130,callback=gui.show_debug)
+            gui.add_same_line(spacing=10)
+            #COMPUTER VISION
+            gui.add_button(id='configure_cv',label="Configure CV",width=130)
         gui.show_viewport(self.viewport)
         gui.set_primary_window('master', True)
         # /Mainloop
@@ -142,35 +186,36 @@ class UI():
         self.concretization.selected_elements=self.short_term_memory.selected_elements
         for element in self.short_term_memory.selected_elements:
             _element=getattr(self.short_term_memory,f'{element}')
-            if _element.complexity=='single':
-                self.long_term_memory.commit_element_to_memory(_element)
-            else:
-                self.long_term_memory.commit_element_cluster_to_memory(_element)
+            self.long_term_memory.commit_element_to_memory(_element)
             self.concretization.concretize_element(_element)
         self.concretization.concretize_experience()
-        with open(self.pickle, 'wb') as pickled_element_list:
-            pickle.dump(self.concretization.selected_elements,
-            pickled_element_list,
-            protocol=pickle.HIGHEST_PROTOCOL)
+        print('Reinitialising....')
+        self.__reinit__()
+
 
 # Functions
     def update_input_plot_data(self,input_plot_data=[]):
+        """Translates the data stream from the controller into an updating plot"""
         if len(input_plot_data) > 100:
             input_plot_data.pop(0)
         gui.set_value("input_plot", input_plot_data)
         input_plot_data.append(self.controller.read())
 
+
     def select_element(self):
+        """Select an element on the screen and get the attributes of the image data for that region.
+            Creates a new Element object."""
         element = Element()
         element.input_image=self.sight.watch_this_screen()
-        element.name=gui.get_value('region_name')
+        element.name=gui.get_value('element_name')
+        print(f'Available Types:{self.available_types}')
         if element.name != '':
             element.element_dir=self.short_term_memory.GAME_DIR/'elements'/element.name
             element.element_dir.mkdir(parents=True,exist_ok=True)
             element.pay_attention_to_region()
             setattr(self.short_term_memory,element.name,element)
             self.short_term_memory.selected_elements.append(element.name)
-            element.type='progress_bar'
+            element.type=gui.get_value('element_type')
             if element.region != (0,0,0,0):
                 while True:
                     cv2.imshow(element.name, element.reference_image_color)
@@ -182,19 +227,74 @@ class UI():
         else:
             print('Please enter a name for your element.')
 
+    def select_cluster(self):
+        cluster = ElementCluster()
+        cluster.input_image=self.sight.watch_this_screen()
+        cluster.name=gui.get_value('element_name')
+        print(f'Available Types:{self.available_types}')
+        if cluster.name != '':
+            cluster.element_dir=self.short_term_memory.GAME_DIR/'elements'/cluster.name
+            cluster.element_dir.mkdir(parents=True,exist_ok=True)
+            print('SELECTION MULTI: Press "Esc" when done.')
+            cluster.pay_attention_to_cluster()
+            for element in cluster.elements:
+                self.short_term_memory.selected_elements.append(element)
+                _element=getattr(cluster,element)
+                setattr(self.short_term_memory, element, _element)
+            cluster.type=gui.get_value('element_type')
+        else:
+            print('Please enter a name for your element.')
+
+    def select_grid(self):
+        cluster = ElementCluster()
+        cluster.input_image=self.sight.watch_this_screen()
+        cluster.name=gui.get_value('element_name')
+        print(f'Available Types:{self.available_types}')
+        if cluster.name != '':
+            cluster.element_dir=self.short_term_memory.GAME_DIR/'elements'/cluster.name
+            cluster.element_dir.mkdir(parents=True,exist_ok=True)
+            n=int(gui.get_value('element_sections'))
+            if n >=2:
+                cluster.pay_attention_to_cluster_grid(n)
+            else:
+                cluster.pay_attention_to_cluster_grid
+            for element in cluster.elements:
+                self.short_term_memory.selected_elements.append(element)
+                _element=getattr(cluster,element)
+                setattr(self.short_term_memory, element, _element)
+            cluster.type=gui.get_value('element_type')
+        else:
+            print('Please enter a name for your element.')
+
+
+    def save_elements(self):
+        """Export selected elements list as main.pickle"""
+        if self.short_term_memory.selected_elements != []:
+            print(f'Saving selected elements as {self.pickle}')
+            print(f'Selected elements: {self.short_term_memory.selected_elements}')
+            with open(self.pickle, 'wb') as pickled_element_list:
+                pickle.dump(self.short_term_memory.selected_elements,
+                pickled_element_list,
+                protocol=pickle.HIGHEST_PROTOCOL)
+        else:
+            print('Selected Elements list is empty.')
+
     def load_elements(self):
         """
-        3. Load an element from a pickle file and assign their attributes a new Element object
+        Load an element from a pickle file and assign their attributes to a new Element object
         """
         print('Loading elements...')
-        from .load import Load
-        load=Load(self.directory.MEMORY_DIR/'elements')
-        for element in load.selected_elements:
-            print(f'Loading {element}')
-            data = load.DIR/f'{element}.pickle'
-            with open(data,'rb') as pickled_element:
-                obj = (pickle.load(pickled_element))
-                obj.element_dir=self.short_term_memory.GAME_DIR/'elements'/obj.name
-                obj.element_dir.mkdir(parents=True,exist_ok=True) 
-                setattr(self.short_term_memory, element, obj)
-        self.short_term_memory.selected_elements = load.selected_elements
+        try:
+            from .load import Load
+            load=Load(self.directory.MEMORY_DIR/'elements')
+            for element in load.selected_elements:
+                print(f'Loading {element}')
+                data = load.DIR/f'{element}.pickle'
+                with open(data,'rb') as pickled_element:
+                    obj = (pickle.load(pickled_element))
+                    obj.element_dir=self.short_term_memory.GAME_DIR/'elements'/obj.name
+                    obj.element_dir.mkdir(parents=True,exist_ok=True) 
+                    setattr(self.short_term_memory, element, obj)
+            self.short_term_memory.selected_elements = load.selected_elements
+        except FileNotFoundError as error:
+            print(f'{error}. Did you forget to save?')
