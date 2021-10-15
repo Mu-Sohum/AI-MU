@@ -11,6 +11,7 @@ import pickle
 
 class Element(object):
     def __init__(self):
+        """Init"""
         self.name=''
         self.element_dir=None
         self.input_image=None
@@ -24,6 +25,7 @@ class Element(object):
         self.type=None
     
     def reset_memory(self):
+        """Reinitialise (called before saving Element as pickle)."""
         self.input_image=None
         self.fromCenter=False
         self.images = []
@@ -33,6 +35,7 @@ class Element(object):
         self.abstraction=Abstraction()
 
     def get_element_abstractions(self):
+        """Get some useful information through abstracting attributes of the image."""
         print(f'Region selected: {self.region}')
         self.reference_image_color = self.see_region()
         self.abstraction.image=self.reference_image_color
@@ -47,10 +50,14 @@ class Element(object):
         print('Done. Showing image:')
         
     def remember_element_images(self):
+        """Save screen grabs of selected region and saves the image in short-term memory."""
         image = self.see_region()
         self.images.append(image)
     
     def commit_element_images_to_memory(self):
+        """Called at the end of a recording session. 
+        Commits images in short-term memory (RAM) to long-term memory (disk).
+        Also performs some image transformation depending on Element type."""
         for idx, image in enumerate(self.images):
             image_file=self.element_dir/f'{self.name}_image_{idx}.png'
             info(f'Image: {image_file}')
@@ -63,11 +70,22 @@ class Element(object):
                 self.values.append(value)
                 self.image_files.append(str(image_file))
                 cv2.imwrite(image_file.as_posix(), self.abstraction.bw_image)
+            elif self.type == 'score':
+                self.abstraction.image=image
+                self.abstraction.dominant=self.dominant
+                self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant(k='inverted')
+                self.image_files.append(str(image_file))
+                img = cv2.resize(self.abstraction.bw_image, (20,20)) # 'cause we're using MNIST, we want the images to be 20x20
+                cv2.imwrite(image_file.as_posix(), img)
+
             else:
                 self.image_files.append(image_file)
                 cv2.imwrite(image_file.as_posix(), image)
 
     def commit_element_reference_images_to_memory(self):
+        """Commit reference images (of intital screengrab) to long-term memory.
+            Note: If you're creating a progress_bar element, make sure that you select the bar,
+            when it is full."""
         # Define and create the full color reference image.
         color=self.element_dir/f'{self.name}_reference_image_color.png'
         info(f'Creating {color}')
@@ -78,9 +96,11 @@ class Element(object):
         cv2.imwrite(bw.as_posix(), self.reference_image_bw)
 
     def see_region(self):
+        """Take screen-grab of selected region"""
         return self.sight.watch_this_region(region=self.region)
 
     def pay_attention_to_region(self):
+        """Create a new Element object"""
         # (each time the Select Region button is clicked, a new region object is created)
         self.region = cv2.selectROI(self.name, self.input_image, self.fromCenter)
         if not self.region==(0,0,0,0):
@@ -98,6 +118,8 @@ class ElementCluster(Element):
         self.fromCenter=False
 
     def build_cluster(self):
+        """Creates a new Element object for each selected region, 
+        and assigns that object as an attribute of self"""
         for idx, region in enumerate(self.regions):
             _element=Element()
             _element.name=f'{self.name}_{idx}'
@@ -110,6 +132,9 @@ class ElementCluster(Element):
             self.elements.append(_element.name)
 
     def pay_attention_to_cluster(self):
+        """Create a new ElementCluster object, 
+        where each element is a (non-uniform) segment of the region selected.
+        """
         # (each time the Select Multi button is clicked, a new cluster object is created)
         self.regions = cv2.selectROIs(self.name, self.input_image, self.fromCenter)
         if not (0,0,0,0) in self.regions:
@@ -122,6 +147,9 @@ class ElementCluster(Element):
         cv2.destroyAllWindows()
 
     def pay_attention_to_cluster_grid(self,n=4):
+        """Create a new ElementCluster object, 
+        where each element is a uniform segment of the region selected.
+        """
         # (each time the Select Region button is clicked, a new region object is created)
         region = cv2.selectROI(self.name, self.input_image, self.fromCenter)
         self.regions=[]

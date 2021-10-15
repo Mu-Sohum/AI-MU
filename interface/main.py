@@ -278,7 +278,7 @@ class UI():
                 protocol=pickle.HIGHEST_PROTOCOL)
         else:
             print('Selected Elements list is empty.')
-
+    #TODO: Implement a cleaner method of adding and removing items from the list
     def load_elements(self):
         """
         Load an element from a pickle file and assign their attributes to a new Element object

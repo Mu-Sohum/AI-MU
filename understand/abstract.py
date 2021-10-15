@@ -92,7 +92,7 @@ class Abstraction():
             return ((white/total)*100)
     
 
-    def abstract_binary_image_dominant(self, low=18, high=18):
+    def abstract_binary_image_dominant(self, low=18, high=18,k='normal'):
         """Convert an RBG image into a black and white image by using its dominant color
             and values within range low to high of that color.
             input: list, dominant_color [x,y,z] pixel value
@@ -105,7 +105,10 @@ class Abstraction():
         color_high = [x+high for x in self.dominant]
         # Rmask = np.all(self.image == color,  axis=-1)
         # Make all self.dominant pixels (within prespecified range) white AND at same time everything else black
-        self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), white, black)
+        if k=='normal':
+            self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), white, black)
+        elif k=='inverted':
+            self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), black, white)
         return self.bw_image
     
 

@@ -9,7 +9,7 @@ from understand.abstract import Abstraction
 from pdb import set_trace as trace
 import pickle
 class Concretization():
-    """Concretizatize raw printrmation.
+    """Concretizatize raw information.
     input: data.csv and all images associated.
     output: x,y,z.csv, reference images
     """
@@ -69,7 +69,7 @@ class Concretization():
                 element.csv, timestamped dataframe with a single column of the abstracted values
                              of the corresponding image. 
         """
-        if element.complexity=='single':
+        if element.complexity=='single' and element.type=='progress_bar':
             print(f'Processing {element.name}...')
             if element.values != []:
                 output = element.element_dir/f'{element.name}.csv'
@@ -78,6 +78,18 @@ class Concretization():
                 setattr(self, element.name,element_to_append)
             else:
                 pass
+        elif element.complexity=='multi' and element.type=='score':
+            # infer each image[x] for elements in cluster i.e:
+            # for idx, image in enumerate cluster.elements:
+                # for i in range (cluster.length):
+                #     infer score_{i}/image[idx]
+                #     append value to a list
+                # convert list into a string
+                # convert string into int
+                # append value to list
+            # create df of values
+            # merge
+            pass
         else:
             print('Cluster element')
         ELEMENTS_DIR=self.GAME_DIR.parents[1]/'elements'
