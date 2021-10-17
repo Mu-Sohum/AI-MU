@@ -110,7 +110,7 @@ class Abstraction():
             self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), white, black)
         elif k=='inverted':
             self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), black, white)
-        elif k=='known':
+        elif k=='score':
             # I know that the numbers in the score I want to capture are 209,209,209 (off-white). So I can do this:
             self.bw_image=np.where(np.all((self.image >= offwhite) & (self.image <= white), axis=-1, keepdims=True), white, black)
         return self.bw_image

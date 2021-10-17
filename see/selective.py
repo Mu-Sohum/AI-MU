@@ -73,12 +73,14 @@ class Element(object):
             elif self.type == 'score':
                 self.abstraction.image=image
                 self.abstraction.dominant=self.dominant
-                self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant(k='known')
+                self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant(k='score')
                 self.image_files.append(str(image_file))
                 img=self.abstraction.bw_image
                 #FIXME: Need to pad out the sides of the images with numbers, with 0's (use "self.main_cluster" method)
+                black=[0,0,0]
+                constant= cv2.copyMakeBorder(img,0,0,10,10,cv2.BORDER_CONSTANT,value=black) #40x40 square for souls
                 # img = cv2.resize(self.bw_image, (28,28)) # 'cause we're using MNIST, we want the images to be 28x28
-                cv2.imwrite(image_file.as_posix(), img)
+                cv2.imwrite(image_file.as_posix(), constant)
 
             else:
                 self.image_files.append(image_file)
