@@ -73,9 +73,11 @@ class Element(object):
             elif self.type == 'score':
                 self.abstraction.image=image
                 self.abstraction.dominant=self.dominant
-                self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant(k='inverted')
+                self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant(k='known')
                 self.image_files.append(str(image_file))
-                img = cv2.resize(self.abstraction.bw_image, (20,20)) # 'cause we're using MNIST, we want the images to be 20x20
+                img=self.abstraction.bw_image
+                #FIXME: Need to pad out the sides of the images with numbers, with 0's (use "self.main_cluster" method)
+                # img = cv2.resize(self.bw_image, (28,28)) # 'cause we're using MNIST, we want the images to be 28x28
                 cv2.imwrite(image_file.as_posix(), img)
 
             else:
@@ -123,6 +125,7 @@ class ElementCluster(Element):
         for idx, region in enumerate(self.regions):
             _element=Element()
             _element.name=f'{self.name}_{idx}'
+            _element.type=self.type
             _element.element_dir=self.element_dir/f'{_element.name}'
             _element.element_dir.mkdir(parents=True,exist_ok=True)
             _element.region=region

@@ -208,6 +208,7 @@ class UI():
         element = Element()
         element.input_image=self.sight.watch_this_screen()
         element.name=gui.get_value('element_name')
+        element.type=gui.get_value('element_type')
         print(f'Available Types:{self.available_types}')
         if element.name != '':
             element.element_dir=self.short_term_memory.GAME_DIR/'elements'/element.name
@@ -215,7 +216,6 @@ class UI():
             element.pay_attention_to_region()
             setattr(self.short_term_memory,element.name,element)
             self.short_term_memory.selected_elements.append(element.name)
-            element.type=gui.get_value('element_type')
             if element.region != (0,0,0,0):
                 while True:
                     cv2.imshow(element.name, element.reference_image_color)
@@ -231,6 +231,7 @@ class UI():
         cluster = ElementCluster()
         cluster.input_image=self.sight.watch_this_screen()
         cluster.name=gui.get_value('element_name')
+        cluster.type=gui.get_value('element_type')
         print(f'Available Types:{self.available_types}')
         if cluster.name != '':
             cluster.element_dir=self.short_term_memory.GAME_DIR/'elements'/cluster.name
@@ -241,7 +242,6 @@ class UI():
                 self.short_term_memory.selected_elements.append(element)
                 _element=getattr(cluster,element)
                 setattr(self.short_term_memory, element, _element)
-            cluster.type=gui.get_value('element_type')
         else:
             print('Please enter a name for your element.')
 
@@ -249,11 +249,12 @@ class UI():
         cluster = ElementCluster()
         cluster.input_image=self.sight.watch_this_screen()
         cluster.name=gui.get_value('element_name')
+        n=int(gui.get_value('element_sections'))
+        cluster.type=gui.get_value('element_type')
         print(f'Available Types:{self.available_types}')
         if cluster.name != '':
             cluster.element_dir=self.short_term_memory.GAME_DIR/'elements'/cluster.name
             cluster.element_dir.mkdir(parents=True,exist_ok=True)
-            n=int(gui.get_value('element_sections'))
             if n >=2:
                 cluster.pay_attention_to_cluster_grid(n)
             else:
@@ -262,7 +263,6 @@ class UI():
                 self.short_term_memory.selected_elements.append(element)
                 _element=getattr(cluster,element)
                 setattr(self.short_term_memory, element, _element)
-            cluster.type=gui.get_value('element_type')
         else:
             print('Please enter a name for your element.')
 

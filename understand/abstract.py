@@ -99,6 +99,7 @@ class Abstraction():
             returns np array, self.bw_image
         """
         white = [255,255,255]
+        offwhite = [150,150,150]
         black = [0,0,0]
         # Make mask of pixels defined by color
         color_low = [x-low for x in self.dominant]
@@ -109,6 +110,9 @@ class Abstraction():
             self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), white, black)
         elif k=='inverted':
             self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), black, white)
+        elif k=='known':
+            # I know that the numbers in the score I want to capture are 209,209,209 (off-white). So I can do this:
+            self.bw_image=np.where(np.all((self.image >= offwhite) & (self.image <= white), axis=-1, keepdims=True), white, black)
         return self.bw_image
     
 
@@ -123,12 +127,12 @@ class Abstraction():
         # Make mask of pixels defined by color
         # Rmask = np.all(self.image == color,  axis=-1)
         # Make all pixels in self.palette white | (self.image == self.palette[1]) | (self.image == self.palette[2])
-        trace()
+        
         self.bw_image=np.where(np.all((self.image == self.palette[0]) , axis=-1, keepdims=True), white, black)
         THIS_DIR=Path(__file__).parents[0]
         file=THIS_DIR/'bar.png'
         cv2.imwrite(file.as_posix(), self.bw_image)
-        trace()
+        
             
         return self.bw_image
 

@@ -77,7 +77,7 @@ class PS4Controller(Controller):
     # ButtonSouth
     def on_x_press(self):
         self.A=1
-        # trace()
+        # 
     def on_x_release(self):
         self.A=0
 
