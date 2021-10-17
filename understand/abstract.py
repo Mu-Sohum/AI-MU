@@ -7,6 +7,8 @@ import logging
 from logging import info
 from pdb import set_trace as trace
 from pathlib import Path
+from fastai.vision.all import *
+from fastai.data.core import *
 class Abstraction():
     """Take in visual data and abstract its constituent attributes.
     Takes no arguments.
@@ -16,6 +18,7 @@ class Abstraction():
         self.image=None
         self.df=DF()
         self.temporal_frame=DF()
+        self.digit_classifier=self.load_digit_classifier()
 
     def abstract_dominant_colors(self, n_colors=3,n_return=1):
         """Abstract the dominant color in an image
@@ -99,7 +102,7 @@ class Abstraction():
             returns np array, self.bw_image
         """
         white = [255,255,255]
-        offwhite = [150,150,150]
+        offwhite = [145,145,145]
         black = [0,0,0]
         # Make mask of pixels defined by color
         color_low = [x-low for x in self.dominant]
@@ -187,3 +190,15 @@ class Abstraction():
         self.image = cv2.resize(self.image, (size))
         # return the edged self.image
         return self.image
+
+    def load_digit_classifier(self):
+        THIS_DIR=Path(__file__).parents[0]
+        file='digits.pkl'
+        digit_classifier_file = THIS_DIR/f'{file}'
+        print(f"Loading {file}...")
+        digit_classifier = load_learner(digit_classifier_file)
+        return digit_classifier
+
+    def abstract_digit(self, image):
+        digit, _,_= self.digit_classifier.predict(image)
+        return digit

@@ -8,6 +8,7 @@ from see.selective import Element
 from understand.abstract import Abstraction
 from pdb import set_trace as trace
 import pickle
+import numpy as np
 class Concretization():
     """Concretizatize raw information.
     input: data.csv and all images associated.
@@ -17,6 +18,9 @@ class Concretization():
         self.GAME_DIR=Path()
         self.timestamps=[]
         self.selected_elements=[]
+        self.score=[]
+        self.scores=[]
+        self.score_length=None
 
 
     def concretize_actions(self):
@@ -79,17 +83,14 @@ class Concretization():
             else:
                 pass
         elif element.complexity=='multi' and element.type=='score':
-            # infer each image[x] for elements in cluster i.e:
-            # for idx, image in enumerate cluster.elements:
-                # for i in range (cluster.length):
-                #     infer score_{i}/image[idx]
-                #     append value to a list
-                # convert list into a string
-                # convert string into int
-                # append value to list
-            # create df of values
-            # merge
-            pass
+            print(f'Processing {element.name}')
+            # print(f'Element parent: {element.parent}')
+            if element.values != []:
+                output = element.element_dir/f'{element.name}.csv'
+                self.score_length=element.length
+                self.score.append(element.values)
+            else:
+                pass
         else:
             print('Cluster element')
         ELEMENTS_DIR=self.GAME_DIR.parents[1]/'elements'
@@ -108,6 +109,17 @@ class Concretization():
         output: experience.csv, used to train the agent.
         """
         self.exp=self.GAME_DIR/'experience.csv'
+        scores_list=np.array(self.score)
+        scores_array=scores_list.T[0]
+        #FIXME: This breaks when data is too sparse.
+        # I need 50 rows and 11 columns
+        trace()
+        for array in scores_array:
+            _array=array.tolist()
+            score_str=''.join(map(str,_array))
+            score_int=int(score_str)
+            self.scores.append(score_int)
+        trace()
         for element in self.selected_elements:
             try:
                 df = getattr(self, element)            

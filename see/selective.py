@@ -23,6 +23,8 @@ class Element(object):
         self.abstraction=Abstraction()
         self.sight=Sight()
         self.type=None
+        self.length=None
+        self.parent=None
     
     def reset_memory(self):
         """Reinitialise (called before saving Element as pickle)."""
@@ -62,29 +64,42 @@ class Element(object):
             image_file=self.element_dir/f'{self.name}_image_{idx}.png'
             info(f'Image: {image_file}')
             if self.type=='progress_bar':
-                self.abstraction.image=image
-                self.abstraction.dominant=self.dominant
-                self.abstraction.reference_max_bw=self.reference_max_bw
-                self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant()
-                value=self.abstraction.abstract_binary_ratio()
-                self.values.append(value)
-                self.image_files.append(str(image_file))
-                cv2.imwrite(image_file.as_posix(), self.abstraction.bw_image)
+                self.process_progress_bar(image, image_file)
             elif self.type == 'score':
-                self.abstraction.image=image
-                self.abstraction.dominant=self.dominant
-                self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant(k='score')
-                self.image_files.append(str(image_file))
-                img=self.abstraction.bw_image
-                #FIXME: Need to pad out the sides of the images with numbers, with 0's (use "self.main_cluster" method)
-                black=[0,0,0]
-                constant= cv2.copyMakeBorder(img,0,0,10,10,cv2.BORDER_CONSTANT,value=black) #40x40 square for souls
-                # img = cv2.resize(self.bw_image, (28,28)) # 'cause we're using MNIST, we want the images to be 28x28
-                cv2.imwrite(image_file.as_posix(), constant)
-
+                self.process_score(image, image_file)
             else:
                 self.image_files.append(image_file)
                 cv2.imwrite(image_file.as_posix(), image)
+        print(f'Values: {self.values}')
+
+    def process_progress_bar(self, image, image_file):
+        """Process a progress bar in order to derive its current "fullness value"
+        """
+        self.abstraction.image=image
+        self.abstraction.dominant=self.dominant
+        self.abstraction.reference_max_bw=self.reference_max_bw
+        self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant()
+        value=self.abstraction.abstract_binary_ratio()
+        self.values.append(value)
+        self.image_files.append(str(image_file))
+        cv2.imwrite(image_file.as_posix(), self.abstraction.bw_image)
+    
+    def process_score(self, image, image_file):
+        """Process a sectioned grid of score values in order to derive score.
+        """
+        self.abstraction.image=image
+        self.abstraction.dominant=self.dominant
+        self.abstraction.bw_image=self.abstraction.abstract_binary_image_dominant(k='score')
+        self.image_files.append(str(image_file))
+        img=self.abstraction.bw_image
+        constant= cv2.copyMakeBorder(img,0,0,7,7,cv2.BORDER_CONSTANT,value=[0,0,0]) #~[40,40] square for souls
+        img = cv2.resize(constant,(28,28),interpolation=cv2.INTER_LINEAR_EXACT) # 'cause we're using MNIST, we want the images to be [28,28]
+        cv2.imwrite(image_file.as_posix(), img)
+        count_black=np.sum(img == 0)
+        print(f'Count black {count_black}')
+        image = cv2.imread(image_file.as_posix())
+        value=self.abstraction.abstract_digit(image=image)
+        self.values.append(value)
 
     def commit_element_reference_images_to_memory(self):
         """Commit reference images (of intital screengrab) to long-term memory.
@@ -124,14 +139,18 @@ class ElementCluster(Element):
     def build_cluster(self):
         """Creates a new Element object for each selected region, 
         and assigns that object as an attribute of self"""
+        self.length=len(self.regions)
         for idx, region in enumerate(self.regions):
             _element=Element()
+            _element.length=self.length
             _element.name=f'{self.name}_{idx}'
+            _element.parent=self.name
             _element.type=self.type
             _element.element_dir=self.element_dir/f'{_element.name}'
             _element.element_dir.mkdir(parents=True,exist_ok=True)
             _element.region=region
-            _element.complexity='multi'
+            _element.complexity=self.complexity
+            _element.length=self.length
             _element.get_element_abstractions()
             setattr(self,f'{_element.name}',_element)
             self.elements.append(_element.name)
@@ -143,7 +162,6 @@ class ElementCluster(Element):
         # (each time the Select Multi button is clicked, a new cluster object is created)
         self.regions = cv2.selectROIs(self.name, self.input_image, self.fromCenter)
         if not (0,0,0,0) in self.regions:
-            self.length=len(self.regions)
             print(f'Elements in cluster: {self.length}')
             self.max_height = max(self.regions,key=itemgetter(1))[3]
             print(f'Image selection cluster max height: {self.max_height}')
@@ -159,7 +177,7 @@ class ElementCluster(Element):
         region = cv2.selectROI(self.name, self.input_image, self.fromCenter)
         self.regions=[]
         if not region==(0,0,0,0):
-            self.complexity='single'
+            self.complexity='multi'
             region_width=region[2]//n
             for i in range(n):
                 region_segment=[0,0,0,0]
