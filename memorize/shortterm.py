@@ -4,9 +4,10 @@ import logging
 from logging import info
 import cv2
 from time import time
+from multiprocessing import Process, Queue
 
 class Memory():
-    def __init__(self):
+    def __init__(self, queue):
         self.GAME_DIR=None
         self.selected_elements=[]
         self.main_cluster=[]
@@ -21,6 +22,8 @@ class Memory():
         self.tick=time()
         self.input_data=[]
         self.action_data=[]
+        self.remember_images=Process(target=self.remember_screen, args=(queue,))
+        self.remember_actions=Process(target=self.remember_inputs, args=(queue,))
     
     def remember_elements(self):
         """
@@ -60,15 +63,23 @@ class Memory():
         self.current_cluster=np.concatenate(tuple(padded_cluster), axis=0)
 
 
-    def remember_screen(self):
-        image = np.array(self.input_image)
-        self.images.append(image)
+    def remember_screen(self,queue):
+        while "there are images to process":
+            image = queue.get()
+            if image is None:
+                break
+            self.t+=1
+            image = np.array(self.input_image)
+            self.images.append(image)
+            print(f'remember: {self.t}')
 
 
-    def remember_actions(self):
-        image_file = f'img_{str(self.t)}.png'
-        # write csv line
-        com=','
-        image_file_string = f'{self.GAME}/{image_file}'+com
-        line=f'{image_file_string}'+com.join(map(str, self.input_data))
-        self.action_data.append(line)
+    def remember_inputs(self,queue):
+        while "there are actions to process":
+            image_file = queue.get()
+            # write csv line
+            com=','
+            image_file_string = f'{self.GAME}/{image_file}'+com
+            line=f'{image_file_string}'+com.join(map(str, self.input_data))
+            self.action_data.append(line)
+            self.t+=1

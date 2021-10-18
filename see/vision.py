@@ -19,7 +19,7 @@ class Sight():
             self.OS='Linux'
 
 
-    def watch_this_screen(self, queue):
+    def watch_this_screen(self, queue, timer):
         """Take a screenshot of the defined screen.
             input: dict, region ("top":off_x, "left":y_off, "width":x, "height":y) OR none 
             
@@ -30,10 +30,13 @@ class Sight():
         """
         with mss.mss() as sct:
             self.mon=sct.monitors[1]
+            print(self.mon)
             self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
-            queue.put(np.array(sct.grab(self.monitor)))
-            print('Screengrab')
+            for i in range(timer):
+                queue.put(sct.grab(self.monitor))
+                print(f'grab:{i}')
         queue.put(None)
+        print('Done.')
 
     
     def watch_this_region(self, region, OS=''):

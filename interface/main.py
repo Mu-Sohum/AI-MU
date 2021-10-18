@@ -20,7 +20,6 @@ import understand.abstract as abstract
 from understand.process import Concretization
 from .devices.ps4 import PS4Controller
 from multiprocessing import Process, Queue
-import mss
 
 
 class UI():
@@ -36,10 +35,9 @@ class UI():
         self.sight=Sight()
         self.abstraction=abstract.Abstraction()
         self.q=Queue()
-        self.acquire=Process(target=self.grab, args=(self.q,1500))
-        self.remember=Process(target=self.save, args=(self.q,))
+        self.watch=Process(target=self.sight.watch_this_screen, args=(self.q,10000))
 
-        self.short_term_memory=short_term.Memory()
+        self.short_term_memory=short_term.Memory(self.q)
         self.short_term_memory.GAME=self.directory.GAME
         self.short_term_memory.GAME_DIR=self.directory.GAME_DIR
 
@@ -72,8 +70,9 @@ class UI():
         self.sight=Sight()
         self.abstraction=abstract.Abstraction()
         self.q=Queue()
+        self.watch=Process(target=self.sight.watch_this_screen, args=(self.q,2000))
 
-        self.short_term_memory=short_term.Memory()
+        self.short_term_memory=short_term.Memory(self.q)
         self.short_term_memory.GAME=self.directory.GAME
         self.short_term_memory.GAME_DIR=self.directory.GAME_DIR
 
@@ -134,41 +133,12 @@ class UI():
         # /Mainloop
         while gui.is_dearpygui_running():
             # self.update_input_plot_data(self.controller.read())
-                # self.short_term_memory.tick=time()
-                # self.short_term_memory.input_data=self.controller.read()
                 # self.abstraction.image = self.short_term_memory.input_image
                 # self.short_term_memory.input_image=self.abstraction.abstract_edges()
-                # self.short_term_memory.remember_actions()
                 # self.short_term_memory.remember_elements()
             gui.render_dearpygui_frame()
         gui.cleanup_dearpygui()
 
-    def grab(self,queue,timer):
-        """Take a screenshot of the defined screen.
-            input: dict, region ("top":off_x, "left":y_off, "width":x, "height":y) OR none 
-            
-            By default, region draws a 1080p rectangle from the top left corner
-            of your main display.
-
-            returns cv2 cvtColor(Blue Green Red Alpha to Reg Green Blue) image
-        """
-        with mss.mss() as sct:
-            self.mon=sct.monitors[1]
-            print(self.mon)
-            self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
-            for i in range(timer):
-                queue.put(sct.grab(self.monitor))
-                print(i)
-        queue.put(None)
-        print('Done.')
-
-    def save(self,queue):
-        while "there are images to process":
-            self.short_term_memory.input_image=queue.get()
-            if self.short_term_memory.input_image is None:
-                break
-            print(self.short_term_memory.t)
-            self.short_term_memory.t+=1
 
     # Computer Vision
     def show_cv(self):
@@ -188,11 +158,11 @@ class UI():
     # Recording
     def start_recording(self):
         print('RECORDING...')
-        self.acquire.start()
+        self.watch.start()
+        self.short_term_memory.remember_images.start()
 
     def stop_recording(self):
         info('Committing to memory...')
-        self.remember.start()
         # self.commit_to_memory()
 
     def commit_to_memory(self):
