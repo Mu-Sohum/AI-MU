@@ -95,11 +95,15 @@ class Element(object):
         constant= cv2.copyMakeBorder(img,0,0,7,7,cv2.BORDER_CONSTANT,value=[0,0,0]) #~[40,40] square for souls
         img = cv2.resize(constant,(28,28),interpolation=cv2.INTER_LINEAR_EXACT) # 'cause we're using MNIST, we want the images to be [28,28]
         cv2.imwrite(image_file.as_posix(), img)
-        count_black=np.sum(img == 0)
+        count_black=np.sum(img == [0,0,0])
         print(f'Count black {count_black}')
-        image = cv2.imread(image_file.as_posix())
-        value=self.abstraction.abstract_digit(image=image)
-        self.values.append(value)
+        print(f'Max count_black: 2352')
+        if not count_black >= 2290 and count_black <= 2352: 
+            image = cv2.imread(image_file.as_posix())
+            value=self.abstraction.abstract_digit(image=image)
+            self.values.append(value)
+        else:
+            self.values.append('')
 
     def commit_element_reference_images_to_memory(self):
         """Commit reference images (of intital screengrab) to long-term memory.

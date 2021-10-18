@@ -110,16 +110,15 @@ class Concretization():
         """
         self.exp=self.GAME_DIR/'experience.csv'
         scores_list=np.array(self.score)
-        scores_array=scores_list.T[0]
-        #FIXME: This breaks when data is too sparse.
-        # I need 50 rows and 11 columns
-        trace()
+        rows,cols=scores_list.shape
+        scores_array=[scores_list.T[i] for i in range(cols)]
         for array in scores_array:
             _array=array.tolist()
             score_str=''.join(map(str,_array))
             score_int=int(score_str)
             self.scores.append(score_int)
-        trace()
+        scores_df = DF(self.scores,columns=['score'])
+        scores_df.to_csv(self.GAME_DIR/'score.csv', index=False)
         for element in self.selected_elements:
             try:
                 df = getattr(self, element)            
@@ -129,7 +128,12 @@ class Concretization():
             except AttributeError as error:
                 print(f'{element} has no values to merge. Hence, {error}')
                 pass
-    
+        try:
+            self.df_temporal=self.df_temporal.join(scores_df)
+        except AttributeError as error:
+            print(f'{element} has no values to merge. Hence, {error}')
+            pass
+        
         self.df_temporal.to_csv(self.GAME_DIR/f'human_readable_ammended.csv', index=False)
         print(f'Creating {self.exp}...')
         self.df_experience=self.df_temporal
