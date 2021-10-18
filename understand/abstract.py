@@ -1,3 +1,4 @@
+from os import SEEK_CUR
 import cv2
 import numpy as np
 import pandas
@@ -5,6 +6,9 @@ from pandas import DataFrame as DF
 import logging
 from logging import info
 from pdb import set_trace as trace
+from pathlib import Path
+from fastai.vision.all import *
+from fastai.data.core import *
 class Abstraction():
     """Take in visual data and abstract its constituent attributes.
     Takes no arguments.
@@ -14,13 +18,24 @@ class Abstraction():
         self.image=None
         self.df=DF()
         self.temporal_frame=DF()
+        self.digit_classifier=self.load_digit_classifier()
 
-    def abstract_dominant_color(self, n_colors=2):
+    def abstract_dominant_colors(self, n_colors=3,n_return=1):
         """Abstract the dominant color in an image
-            Note: This assumes self.image is defined.
-            input: int, n the number of colours to choose from
-            Higher = More specific, Lower = More general
+            Note: This assumes self.image is already defined.
+            
+            inputs: int, n_colors the number of colours to choose from.
+                   Higher = More specific, Lower = More general.
+
+                   int, n_return the number of "dominant" colors to return.
+                   If n_return <= 1, only the most dominant color will be returned, 
+                   derived using a count of pixels of that color.
+
             returns: list: self.dominant, [x,y,z] for the pixel values of the dominant color in the image."""
+        
+        # This ensures that you're not trying to return more colors than you selected.
+        if n_return > n_colors:
+            n_return = n_colors
         pixels = np.float32(self.image.reshape(-1, 3))
         criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 200, .1)
         flags = cv2.KMEANS_RANDOM_CENTERS
@@ -29,7 +44,10 @@ class Abstraction():
         _, self.counts = np.unique(labels, return_counts=True)
         self.dominant = self.palette[np.argmax(self.counts)]
         info(f'dominant pixel values: {self.dominant}')
-        return self.dominant
+        if n_return > 1:
+            return self.palette
+        elif n_return == 1:
+            return self.dominant
     
     def abstract_average_color(self):
         """Abstract the average color in an image
@@ -77,20 +95,48 @@ class Abstraction():
             return ((white/total)*100)
     
 
-    def abstract_binary_image(self, low=18, high=18):
+    def abstract_binary_image_dominant(self, low=18, high=18,k='normal'):
         """Convert an RBG image into a black and white image by using its dominant color
             and values within range low to high of that color.
             input: list, dominant_color [x,y,z] pixel value
             returns np array, self.bw_image
         """
         white = [255,255,255]
+        offwhite = [145,145,145]
         black = [0,0,0]
         # Make mask of pixels defined by color
         color_low = [x-low for x in self.dominant]
         color_high = [x+high for x in self.dominant]
         # Rmask = np.all(self.image == color,  axis=-1)
         # Make all self.dominant pixels (within prespecified range) white AND at same time everything else black
-        self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), white, black)
+        if k=='normal':
+            self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), white, black)
+        elif k=='inverted':
+            self.bw_image=np.where(np.all((self.image >= color_low) & (self.image <= color_high), axis=-1, keepdims=True), black, white)
+        elif k=='score':
+            # I know that the numbers in the score I want to capture are 209,209,209 (off-white). So I can do this:
+            self.bw_image=np.where(np.all((self.image >= offwhite) & (self.image <= white), axis=-1, keepdims=True), white, black)
+        return self.bw_image
+    
+
+    def abstract_binary_image_palette(self):
+        """Convert an RBG image into a black and white image by using its dominant colors
+            and values within range low to high of that color.
+            input: list, array [[x,y,z],[,,,],[,,,],...] pixel values of dominant colors in color palette.
+            returns np array, self.bw_image
+        """
+        white = [255,255,255]
+        black = [0,0,0]
+        # Make mask of pixels defined by color
+        # Rmask = np.all(self.image == color,  axis=-1)
+        # Make all pixels in self.palette white | (self.image == self.palette[1]) | (self.image == self.palette[2])
+        
+        self.bw_image=np.where(np.all((self.image == self.palette[0]) , axis=-1, keepdims=True), white, black)
+        THIS_DIR=Path(__file__).parents[0]
+        file=THIS_DIR/'bar.png'
+        cv2.imwrite(file.as_posix(), self.bw_image)
+        
+            
         return self.bw_image
 
 
@@ -144,3 +190,15 @@ class Abstraction():
         self.image = cv2.resize(self.image, (size))
         # return the edged self.image
         return self.image
+
+    def load_digit_classifier(self):
+        THIS_DIR=Path(__file__).parents[0]
+        file='digits.pkl'
+        digit_classifier_file = THIS_DIR/f'{file}'
+        print(f"Loading {file}...")
+        digit_classifier = load_learner(digit_classifier_file)
+        return digit_classifier
+
+    def abstract_digit(self, image):
+        digit, _,_= self.digit_classifier.predict(image)
+        return digit

@@ -1,4 +1,3 @@
-import win32api, win32con, win32gui, win32ui
 import numpy as np
 import cv2
 import logging
@@ -10,17 +9,14 @@ class Sight():
     """Sight class
     Contains all of the functions which deal with obtaining visual data from the screen.
     """
-    def __init__(self, OS='windows'):
-        print('IMPORTANT: You are using the default settings for Windows.')
-        print('IMPORTANT: This means that an offset of 20 pixels will be applied to any region selected.')
-        print('IMPORTANT: Furthermore, if the screen on which you select a region')
-        print('IMPORTANT: has a different size than the default screen size, the region selection will be off by several pixels.')
-        print('IMPORTANT: This can be fixed by maximising your Region Selector window.')
+    def __init__(self, OS=''):
         """Default settings """
         if OS == 'windows':
             self.monitor={"top": 0, "left": 0, "width": 1920, "height": 1080}
+            self.OS='windows'
         else:
             self.monitor={"top": 0, "left": 0, "width": 1920, "height": 1080}
+            self.OS='Linux'
 
 
     def watch_this_screen(self):
@@ -33,11 +29,16 @@ class Sight():
             returns cv2 cvtColor(Blue Green Red Alpha to Reg Green Blue) image
         """
         with mss.mss() as sct:
-            img = np.array(sct.grab(self.monitor))
+            if self.OS == 'windows':
+                img = np.array(sct.grab(self.monitor))
+            else:
+                self.mon=sct.monitors[1]
+                self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
+                img = np.array(sct.grab(self.monitor))
         return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)
 
     
-    def watch_this_region(self, region, OS='windows'):
+    def watch_this_region(self, region, OS=''):
         """Take a screenshot of the defined region within the main screen image.
             Note: The first and second elements of the region i.e [0], [1] 
             correspond to x_off, y_off, or "left", "top", and thus need to be reversed
@@ -46,10 +47,20 @@ class Sight():
             input: region, tuple 
             returns numpy array: cv2 cvtColor(Blue Green Red Alpha to Reg Green Blue) image
         """
-        if OS == 'windows':
-            region={"top": region[1], "left": region[0], "width": region[2], "height": region[3]}
-        else:
-            region={"top": region[1], "left": region[0], "width": region[2], "height": region[3]}
         with mss.mss() as sct:
-            img = np.array(sct.grab(region))
-        return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)
+            self.mon=sct.monitors[1]
+            if OS == 'windows':
+                region={"top": region[1], "left": region[0], "width": region[2], "height": region[3]}
+                img = np.array(sct.grab(region))
+            else:
+                mon=self.mon
+                # print(self.mon)
+                top=mon['top']+region[1]
+                # print(f'TOP:{top}')
+                left=mon['left']+region[0]
+                # print(f'LEFT: {left}')
+                # print(f'WIDTH: {region[2]}')
+                # print(f'HEIGHT: {region[3]}')
+                region={"top": top, "left": left, "width": region[2], "height": region[3]}
+                img = np.array(sct.grab(region))
+            return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)

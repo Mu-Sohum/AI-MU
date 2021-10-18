@@ -30,16 +30,16 @@ class Data():
             data=Data(game)
             GAMES.append(data.df)
         df = pd.concat(GAMES, axis=0, ignore_index=True)
-        # trace()
+        # 
         print('Creating DataLoaders...')
         dls = ImageDataLoaders.from_df(df, path=DATA_DIR, bs=40, num_workers=0, label_col=1, label_delim=" ")
-        # trace()
+        # 
         print('DataLoaders created.')
 
         print('Loading resnet18...')
         learn = cnn_learner(dls, resnet18, metrics=error_rate)
 
-        # trace()
+        # 
         print("resnet18 loaded.")
         print('Type cont to train model (this will take some time): ')
 

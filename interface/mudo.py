@@ -25,12 +25,12 @@ with open(todo_file, 'r') as todo:
         mudo_file=APP_ROOT/'mudo.txt'
         with open(mudo_file, 'a') as f1:
             if name not in exceptions:
-                # trace()
+                # 
                 # Write function name as header
                 f1.write(f'NAME:{name}')
             else:
                 pass
-            # trace()
+            # 
             if line not in exceptions:
                 # Write the input lines
                 f1.write(line)

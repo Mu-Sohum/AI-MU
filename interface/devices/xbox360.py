@@ -1,30 +1,16 @@
 #!/usr/bin/env python
-
-import sys
-import array
-from fastai.vision.all import *
-import numpy as np
-import pandas as pd
-from skimage.color import rgb2gray
-from skimage.transform import resize
-from skimage.io import imread
-import glob
-import matplotlib.pyplot as plt
-import matplotlib.image as mpimg
-from natsort import natsorted
 from inputs import get_gamepad
 import math
 import threading
-from pathlib import Path
-import win32gui, win32ui, win32con, win32api
-import cv2
-import logging
-from logging import info
 
 from pdb import set_trace as trace
-
-
 class XboxController(object):
+    """XBox360 Controller object
+    usage: Initialise a new Controller object
+    listen to controller using controller.read()
+    plot/store data stream
+    
+    outputs: Array of length 20, the main buttons and the activation values."""
     MAX_TRIG_VAL = math.pow(2, 8)
     MAX_JOY_VAL = math.pow(2, 15)
 

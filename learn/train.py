@@ -17,7 +17,7 @@ class Game:
         df = pd.read_csv(self.GAME_DIR/'data.csv')
         image_files=np.array(df['Image File'])
         joystick_values = df.iloc[: , 2:]
-        # trace()
+        # 
         return image_files, joystick_values
     def __init__(self, game):
         self.game=game
