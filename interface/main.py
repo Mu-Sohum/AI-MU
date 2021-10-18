@@ -20,6 +20,7 @@ import understand.abstract as abstract
 from understand.process import Concretization
 from .devices.ps4 import PS4Controller
 from multiprocessing import Process, Queue
+import mss
 
 
 class UI():
@@ -35,11 +36,12 @@ class UI():
         self.sight=Sight()
         self.abstraction=abstract.Abstraction()
         self.q=Queue()
+        self.acquire=Process(target=self.grab, args=(self.q,1500))
+        self.remember=Process(target=self.save, args=(self.q,))
 
         self.short_term_memory=short_term.Memory()
         self.short_term_memory.GAME=self.directory.GAME
         self.short_term_memory.GAME_DIR=self.directory.GAME_DIR
-        self.short_term_memory.input_image=self.sight.watch_this_screen()
 
         self.long_term_memory=long_term.Memory()
         self.long_term_memory.GAME=self.directory.GAME
@@ -69,11 +71,11 @@ class UI():
 
         self.sight=Sight()
         self.abstraction=abstract.Abstraction()
+        self.q=Queue()
 
         self.short_term_memory=short_term.Memory()
         self.short_term_memory.GAME=self.directory.GAME
         self.short_term_memory.GAME_DIR=self.directory.GAME_DIR
-        self.short_term_memory.input_image=self.sight.watch_this_screen()
 
         self.long_term_memory=long_term.Memory()
         self.long_term_memory.GAME=self.directory.GAME
@@ -141,17 +143,32 @@ class UI():
             gui.render_dearpygui_frame()
         gui.cleanup_dearpygui()
 
-    def grab(self,queue):
-        self.sight.watch_this_screen(queue)
+    def grab(self,queue,timer):
+        """Take a screenshot of the defined screen.
+            input: dict, region ("top":off_x, "left":y_off, "width":x, "height":y) OR none 
+            
+            By default, region draws a 1080p rectangle from the top left corner
+            of your main display.
+
+            returns cv2 cvtColor(Blue Green Red Alpha to Reg Green Blue) image
+        """
+        with mss.mss() as sct:
+            self.mon=sct.monitors[1]
+            self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
+            for i in range(timer):
+                queue.put(sct.grab(self.monitor))
+                print(i)
+        queue.put(None)
+        print('Done.')
 
     def save(self,queue):
-        while "there are screenshots":
+        while "there are images to process":
             self.short_term_memory.input_image=queue.get()
             if self.short_term_memory.input_image is None:
                 break
-            self.short_term_memory.remember_screen()
+            cv2.imshow('image',np.array(self.short_term_memory.input_image))
+            print(self.short_term_memory.t)
             self.short_term_memory.t+=1
-            print(f'Frame: {self.short_term_memory.t}')
 
     # Computer Vision
     def show_cv(self):
@@ -171,14 +188,12 @@ class UI():
     # Recording
     def start_recording(self):
         print('RECORDING...')
-        Process(target=self.grab, args=(self.q,)).start()
-        Process(target=self.save, args=(self.q,)).start()
+        self.acquire.start()
 
     def stop_recording(self):
-        print('STOPPED RECORDING.')
-        self.RECORDING=False
-        self.commit_to_memory()
         info('Committing to memory...')
+        self.remember.start()
+        # self.commit_to_memory()
 
     def commit_to_memory(self):
         """Take all short term memory objects and convert them to their long-term forms

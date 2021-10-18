@@ -29,12 +29,10 @@ class Sight():
             returns cv2 cvtColor(Blue Green Red Alpha to Reg Green Blue) image
         """
         with mss.mss() as sct:
-            if self.OS == 'windows':
-                img = np.array(sct.grab(self.monitor))
-            else:
-                self.mon=sct.monitors[1]
-                self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
-                queue.put(np.array(sct.grab(self.monitor)))
+            self.mon=sct.monitors[1]
+            self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
+            queue.put(np.array(sct.grab(self.monitor)))
+            print('Screengrab')
         queue.put(None)
 
     
