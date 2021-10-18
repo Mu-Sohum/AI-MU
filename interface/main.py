@@ -154,6 +154,7 @@ class UI():
         """
         with mss.mss() as sct:
             self.mon=sct.monitors[1]
+            print(self.mon)
             self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
             for i in range(timer):
                 queue.put(sct.grab(self.monitor))
@@ -166,7 +167,6 @@ class UI():
             self.short_term_memory.input_image=queue.get()
             if self.short_term_memory.input_image is None:
                 break
-            cv2.imshow('image',np.array(self.short_term_memory.input_image))
             print(self.short_term_memory.t)
             self.short_term_memory.t+=1
 
