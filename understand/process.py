@@ -115,8 +115,11 @@ class Concretization():
         for array in scores_array:
             _array=array.tolist()
             score_str=''.join(map(str,_array))
-            score_int=int(score_str)
-            self.scores.append(score_int)
+            try:
+                score_int=int(score_str)
+                self.scores.append(score_int)
+            except ValueError:
+                pass
         scores_df = DF(self.scores,columns=['score'])
         scores_df.to_csv(self.GAME_DIR/'score.csv', index=False)
         for element in self.selected_elements:
