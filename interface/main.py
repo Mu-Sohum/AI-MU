@@ -132,21 +132,26 @@ class UI():
         # /Mainloop
         while gui.is_dearpygui_running():
             # self.update_input_plot_data(self.controller.read())
-            if self.RECORDING:
                 # self.short_term_memory.tick=time()
                 # self.short_term_memory.input_data=self.controller.read()
-                self.short_term_memory.input_image=self.sight.watch_this_screen(self.q)
                 # self.abstraction.image = self.short_term_memory.input_image
                 # self.short_term_memory.input_image=self.abstraction.abstract_edges()
                 # self.short_term_memory.remember_actions()
-                # self.short_term_memory.remember_screen()
                 # self.short_term_memory.remember_elements()
-                self.short_term_memory.t+=1
-                print(f'Frame: {self.short_term_memory.t}')
-            else:
-                pass
             gui.render_dearpygui_frame()
         gui.cleanup_dearpygui()
+
+    def grab(self,queue):
+        self.sight.watch_this_screen(queue)
+
+    def save(self,queue):
+        while "there are screenshots":
+            self.short_term_memory.input_image=queue.get()
+            if self.short_term_memory.input_image is None:
+                break
+            self.short_term_memory.remember_screen()
+            self.short_term_memory.t+=1
+            print(f'Frame: {self.short_term_memory.t}')
 
     # Computer Vision
     def show_cv(self):
@@ -162,10 +167,13 @@ class UI():
             pass
         print('STOPPED VIEW.')
         self.VIEW=False
+
     # Recording
     def start_recording(self):
         print('RECORDING...')
-        self.RECORDING=True
+        Process(target=self.grab, args=(self.q,)).start()
+        Process(target=self.save, args=(self.q,)).start()
+
     def stop_recording(self):
         print('STOPPED RECORDING.')
         self.RECORDING=False
