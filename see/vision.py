@@ -19,7 +19,7 @@ class Sight():
             self.OS='Linux'
 
 
-    def watch_this_screen(self):
+    def watch_this_screen(self, queue):
         """Take a screenshot of the defined screen.
             input: dict, region ("top":off_x, "left":y_off, "width":x, "height":y) OR none 
             
@@ -34,8 +34,8 @@ class Sight():
             else:
                 self.mon=sct.monitors[1]
                 self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
-                img = np.array(sct.grab(self.monitor))
-        return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)
+                queue.put(np.array(sct.grab(self.monitor)))
+        queue.put(None)
 
     
     def watch_this_region(self, region, OS=''):

@@ -18,7 +18,7 @@ class Abstraction():
         self.image=None
         self.df=DF()
         self.temporal_frame=DF()
-        self.digit_classifier=self.load_digit_classifier()
+        self.digit_classifier=None
 
     def abstract_dominant_colors(self, n_colors=3,n_return=1):
         """Abstract the dominant color in an image

@@ -1,6 +1,7 @@
 # External
 from pdb import set_trace as trace
 from logging import info
+import queue
 from cv2 import imshow as show
 import dearpygui.dearpygui as gui
 from .configure import GameDirectory
@@ -18,6 +19,7 @@ import memorize.longterm as long_term
 import understand.abstract as abstract
 from understand.process import Concretization
 from .devices.ps4 import PS4Controller
+from multiprocessing import Process, Queue
 
 
 class UI():
@@ -32,6 +34,7 @@ class UI():
 
         self.sight=Sight()
         self.abstraction=abstract.Abstraction()
+        self.q=Queue()
 
         self.short_term_memory=short_term.Memory()
         self.short_term_memory.GAME=self.directory.GAME
@@ -128,18 +131,18 @@ class UI():
         gui.set_primary_window('master', True)
         # /Mainloop
         while gui.is_dearpygui_running():
-            self.update_input_plot_data(self.controller.read())
+            # self.update_input_plot_data(self.controller.read())
             if self.RECORDING:
-                self.short_term_memory.tick=time()
-                self.short_term_memory.input_data=self.controller.read()
-                self.short_term_memory.input_image=self.sight.watch_this_screen()
-                self.abstraction.image = self.short_term_memory.input_image
-                self.short_term_memory.input_image=self.abstraction.abstract_edges()
-                self.short_term_memory.remember_actions()
-                self.short_term_memory.remember_screen()
-                self.short_term_memory.remember_elements()
+                # self.short_term_memory.tick=time()
+                # self.short_term_memory.input_data=self.controller.read()
+                self.short_term_memory.input_image=self.sight.watch_this_screen(self.q)
+                # self.abstraction.image = self.short_term_memory.input_image
+                # self.short_term_memory.input_image=self.abstraction.abstract_edges()
+                # self.short_term_memory.remember_actions()
+                # self.short_term_memory.remember_screen()
+                # self.short_term_memory.remember_elements()
                 self.short_term_memory.t+=1
-                self.short_term_memory.timestamps.append(self.short_term_memory.tick)
+                print(f'Frame: {self.short_term_memory.t}')
             else:
                 pass
             gui.render_dearpygui_frame()
@@ -180,12 +183,13 @@ class UI():
 
         self.long_term_memory.images=self.short_term_memory.images
         self.long_term_memory.commit_images_to_memory()
-
         self.concretization.concretize_actions()
         self.concretization.concretize_temporal_frame()
         self.concretization.selected_elements=self.short_term_memory.selected_elements
+        self.digit_classifier=self.abstraction.load_digit_classifier()
         for element in self.short_term_memory.selected_elements:
             _element=getattr(self.short_term_memory,f'{element}')
+            _element.abstraction.digit_classifier=self.digit_classifier
             self.long_term_memory.commit_element_to_memory(_element)
             self.concretization.concretize_element(_element)
         self.concretization.concretize_experience()

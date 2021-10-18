@@ -96,8 +96,6 @@ class Element(object):
         img = cv2.resize(constant,(28,28),interpolation=cv2.INTER_LINEAR_EXACT) # 'cause we're using MNIST, we want the images to be [28,28]
         cv2.imwrite(image_file.as_posix(), img)
         count_black=np.sum(img == [0,0,0])
-        print(f'Count black {count_black}')
-        print(f'Max count_black: 2352')
         if not count_black >= 2290 and count_black <= 2352: 
             image = cv2.imread(image_file.as_posix())
             value=self.abstraction.abstract_digit(image=image)
