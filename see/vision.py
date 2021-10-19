@@ -4,6 +4,7 @@ import logging
 from logging import info
 import mss
 from pdb import set_trace as trace
+from fastgrab import screenshot
 
 class Sight():
     """Sight class
@@ -11,12 +12,9 @@ class Sight():
     """
     def __init__(self, OS=''):
         """Default settings """
-        if OS == 'windows':
-            self.monitor={"top": 0, "left": 0, "width": 1920, "height": 1080}
-            self.OS='windows'
-        else:
-            self.monitor={"top": 0, "left": 0, "width": 1920, "height": 1080}
-            self.OS='Linux'
+        with mss.mss() as sct:
+            self.mon=sct.monitors[1]
+            self.monitor=(self.mon['left'],self.mon['top'],1920, 1080)
 
 
     def watch_this_screen(self):
@@ -28,14 +26,9 @@ class Sight():
 
             returns cv2 cvtColor(Blue Green Red Alpha to Reg Green Blue) image
         """
-        with mss.mss() as sct:
-            if self.OS == 'windows':
-                img = np.array(sct.grab(self.monitor))
-            else:
-                self.mon=sct.monitors[1]
-                self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
-                img = np.array(sct.grab(self.monitor))
-        return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)
+        # take a full screen screenshot
+        img = screenshot.Screenshot().capture(bbox=self.monitor)
+        return img
 
     
     def watch_this_region(self, region, OS=''):

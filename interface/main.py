@@ -18,6 +18,7 @@ import memorize.longterm as long_term
 import understand.abstract as abstract
 from understand.process import Concretization
 from .devices.ps4 import PS4Controller
+from matplotlib import pyplot as plt
 
 
 class UI():
@@ -94,7 +95,7 @@ class UI():
             #TITLE
             gui.add_text("Artificial Intelligence and Machine-learning User-interface")
             #PLOT
-            gui.add_simple_plot(min_scale=-1.0, max_scale=1.0, width=400,height=300, id="input_plot")
+            # gui.add_simple_plot(min_scale=-1.0, max_scale=1.0, width=400,height=300, id="input_plot")
             #ELEMENTS
             gui.add_input_text(id='element_name',hint='Element name...',width=130)
             gui.add_same_line(spacing=10)
@@ -128,37 +129,22 @@ class UI():
         gui.set_primary_window('master', True)
         # /Mainloop
         while gui.is_dearpygui_running():
-            self.update_input_plot_data(self.controller.read())
+            # self.update_input_plot_data(self.controller.read())
             if self.RECORDING:
-                self.short_term_memory.tick=time()
                 self.short_term_memory.input_data=self.controller.read()
                 self.short_term_memory.input_image=self.sight.watch_this_screen()
-                self.abstraction.image = self.short_term_memory.input_image
-                self.short_term_memory.input_image=self.abstraction.abstract_edges()
+                self.show_cv()
+                # self.abstraction.image = self.short_term_memory.input_image
+                # self.short_term_memory.input_image=self.abstraction.abstract_edges()
                 self.short_term_memory.remember_actions()
                 self.short_term_memory.remember_screen()
-                self.short_term_memory.remember_elements()
+                # self.short_term_memory.remember_elements()
                 self.short_term_memory.t+=1
-                self.short_term_memory.timestamps.append(self.short_term_memory.tick)
             else:
                 pass
             gui.render_dearpygui_frame()
         gui.cleanup_dearpygui()
 
-    # Computer Vision
-    def show_cv(self):
-        print('VIEWING Computer Vision...')
-        cv2.imshow('Computer Vision', self.short_term_memory.input_image)
-        print('Press Q and click Hide to exit')
-        if cv2.waitKey(1) & 0xFF == ord('q'):
-            pass
-    def stop_cv(self):
-        try:
-            cv2.destroyWindow('Computer Vision')
-        except:
-            pass
-        print('STOPPED VIEW.')
-        self.VIEW=False
     # Recording
     def start_recording(self):
         print('RECORDING...')
@@ -174,7 +160,6 @@ class UI():
         inputs: images lists, action data, element data (associated values and images)
         outputs: several csv's including the main experience.csv which is used to train the agent.
         """
-        self.concretization.timestamps=self.short_term_memory.timestamps
         self.long_term_memory.actions=self.short_term_memory.action_data
         self.long_term_memory.commit_actions_to_memory()
 
@@ -194,12 +179,12 @@ class UI():
 
 
 # Functions
-    def update_input_plot_data(self,input_plot_data=[]):
-        """Translates the data stream from the controller into an updating plot"""
-        if len(input_plot_data) > 100:
-            input_plot_data.pop(0)
-        gui.set_value("input_plot", input_plot_data)
-        input_plot_data.append(self.controller.read())
+    # def update_input_plot_data(self,input_plot_data=[]):
+    #     """Translates the data stream from the controller into an updating plot"""
+    #     if len(input_plot_data) > 100:
+    #         input_plot_data.pop(0)
+    #     gui.set_value("input_plot", input_plot_data)
+    #     input_plot_data.append(self.controller.read())
 
 
     def select_element(self):
