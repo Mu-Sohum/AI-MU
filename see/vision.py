@@ -4,6 +4,7 @@ import logging
 from logging import info
 import mss
 from pdb import set_trace as trace
+from fastgrab import screenshot
 
 class Sight():
     """Sight class
@@ -28,15 +29,23 @@ class Sight():
 
             returns cv2 cvtColor(Blue Green Red Alpha to Reg Green Blue) image
         """
-        with mss.mss() as sct:
-            self.mon=sct.monitors[1]
-            print(self.mon)
-            self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
-            for i in range(timer):
-                queue.put(sct.grab(self.monitor))
-                print(f'grab:{i}')
-        queue.put(None)
-        print('Done.')
+        # with mss.mss() as sct:
+        #     self.mon=sct.monitors[1]
+        #     print(self.mon)
+        #     self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
+        #     for i in range(timer):
+        #         queue.put(sct.grab(self.monitor))
+        #         print(f'grab:{i}')
+        # queue.put(None)
+        # print('Done.')
+  # take a full screen screenshot
+        img = screenshot.Screenshot().capture()
+        # >> img is a numpy ndarray, do whatever you want with it
+        # (optional)
+        # e.g it can be displayed with matplotlib (install matplotlib first)
+        from matplotlib import pyplot as plt
+        plt.imshow(img[:, :, 0:3], interpolation='none', cmap='Greys_r')
+        plt.show()
 
     
     def watch_this_region(self, region, OS=''):

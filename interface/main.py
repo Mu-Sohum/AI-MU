@@ -35,7 +35,7 @@ class UI():
         self.sight=Sight()
         self.abstraction=abstract.Abstraction()
         self.q=Queue()
-        self.watch=Process(target=self.sight.watch_this_screen, args=(self.q,10000))
+        self.watch=Process(target=self.sight.watch_this_screen, args=(self.q,100))
 
         self.short_term_memory=short_term.Memory(self.q)
         self.short_term_memory.GAME=self.directory.GAME
@@ -70,7 +70,7 @@ class UI():
         self.sight=Sight()
         self.abstraction=abstract.Abstraction()
         self.q=Queue()
-        self.watch=Process(target=self.sight.watch_this_screen, args=(self.q,2000))
+        self.watch=Process(target=self.sight.watch_this_screen, args=(self.q,100))
 
         self.short_term_memory=short_term.Memory(self.q)
         self.short_term_memory.GAME=self.directory.GAME
@@ -132,6 +132,8 @@ class UI():
         gui.set_primary_window('master', True)
         # /Mainloop
         while gui.is_dearpygui_running():
+            if self.RECORDING:
+                self.record()
             # self.update_input_plot_data(self.controller.read())
                 # self.abstraction.image = self.short_term_memory.input_image
                 # self.short_term_memory.input_image=self.abstraction.abstract_edges()
@@ -158,9 +160,13 @@ class UI():
     # Recording
     def start_recording(self):
         print('RECORDING...')
+        self.RECORDING=True
+    def record(self):
         self.watch.start()
         self.short_term_memory.remember_images.start()
-
+        self.short_term_memory.remember_images.join(timeout=0.016)
+        self.watch=Process(target=self.sight.watch_this_screen, args=(self.q,100))
+        self.short_term_memory.remember_images=Process(target=self.short_term_memory.remember_screen, args=(self.q,))
     def stop_recording(self):
         info('Committing to memory...')
         # self.commit_to_memory()
