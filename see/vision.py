@@ -17,7 +17,7 @@ class Sight():
             self.monitor=(self.mon['left'],self.mon['top'],1920, 1080)
 
 
-    def watch_this_screen(self):
+    def watch(self):
         """Take a screenshot of the defined screen.
             input: dict, region ("top":off_x, "left":y_off, "width":x, "height":y) OR none 
             
@@ -28,7 +28,7 @@ class Sight():
         """
         # take a full screen screenshot
         img = screenshot.Screenshot().capture(bbox=self.monitor)
-        return img
+        return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)
 
     
     def watch_this_region(self, region, OS=''):

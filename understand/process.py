@@ -93,13 +93,6 @@ class Concretization():
                 pass
         else:
             print('Cluster element')
-        ELEMENTS_DIR=self.GAME_DIR.parents[1]/'elements'
-        ELEMENTS_DIR.mkdir(parents=True,exist_ok=True)
-        pickled=ELEMENTS_DIR/f'{element.name}.pickle'
-        with open(pickled, 'wb') as pickled_element:
-            element.reset_memory()
-            pickle.dump(element,pickled_element,protocol=pickle.HIGHEST_PROTOCOL)
-        print('Done')
 
         
     def concretize_experience(self):

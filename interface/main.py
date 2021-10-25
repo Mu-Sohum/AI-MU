@@ -24,6 +24,8 @@ from matplotlib import pyplot as plt
 class UI():
     def __init__(self):
         self.directory=GameDirectory()
+        self.ELEMENTS_DIR=self.directory.GAME_DIR.parents[1]/'elements'
+        self.ELEMENTS_DIR.mkdir(parents=True,exist_ok=True)
         info(f'App directory: {self.directory.APP_ROOT}')
         # self.controller=Controller()
         self.controller = PS4Controller(interface="/dev/input/js0", connecting_using_ds4drv=False)
@@ -32,16 +34,11 @@ class UI():
         self.viewport = gui.create_viewport(title='AI-MU', width=800, height=600)
 
         self.sight=Sight()
-        self.abstraction=abstract.Abstraction()
 
-        self.short_term_memory=short_term.Memory()
-        self.short_term_memory.GAME=self.directory.GAME
-        self.short_term_memory.GAME_DIR=self.directory.GAME_DIR
-        self.short_term_memory.input_image=self.sight.watch_this_screen()
+        self.short_term_memory=short_term.Memory(self.directory)
+        self.short_term_memory.input_image=self.sight.watch()
 
-        self.long_term_memory=long_term.Memory()
-        self.long_term_memory.GAME=self.directory.GAME
-        self.long_term_memory.GAME_DIR=self.directory.GAME_DIR
+        self.long_term_memory=long_term.Memory(self.directory)
         self.long_term_memory.data_csv=self.directory.GAME_DIR/'data.csv'
 
         self.concretization=Concretization()
@@ -51,7 +48,7 @@ class UI():
         self.available_types=["progress_bar", "score"]
         try:
             print('Looking for saved elements...')
-            self.load_elements()
+            self.long_term_memory.load_elements()
         except FileNotFoundError as error:
             print(f'{error} - No {self.pickle} found. Starting fresh...')
             pass
@@ -68,13 +65,10 @@ class UI():
         self.sight=Sight()
         self.abstraction=abstract.Abstraction()
 
-        self.short_term_memory=short_term.Memory()
-        self.short_term_memory.GAME=self.directory.GAME
-        self.short_term_memory.GAME_DIR=self.directory.GAME_DIR
-        self.short_term_memory.input_image=self.sight.watch_this_screen()
+        self.short_term_memory=short_term.Memory(self.directory)
+        self.short_term_memory.input_image=self.sight.watch()
 
-        self.long_term_memory=long_term.Memory()
-        self.long_term_memory.GAME=self.directory.GAME
+        self.long_term_memory=long_term.Memory(self.directory)
         self.long_term_memory.GAME_DIR=self.directory.GAME_DIR
         self.long_term_memory.data_csv=self.directory.GAME_DIR/'data.csv'
 
@@ -82,7 +76,7 @@ class UI():
         self.concretization.GAME_DIR=self.directory.GAME_DIR
 
         self.pickle = self.directory.MEMORY_DIR/'elements'/'main.pickle'
-        self.load_elements()
+        self.long_term_memory.load_elements()
 
     def main_window(self):
         """
@@ -111,7 +105,7 @@ class UI():
             #CONFIG
             gui.add_button(id='save_elements',label="Save Elements",width=130,callback=self.save_elements)
             gui.add_same_line(spacing=10)
-            gui.add_button(id='load_elements',label="Load Elements",width=130,callback=self.load_elements)
+            gui.add_button(id='load_elements',label="Load Elements",width=130,callback=self.long_term_memory.load_elements)
             #RECORD
             gui.add_button(id='record',label="Record",width=130,callback=self.start_recording)
             gui.add_same_line(spacing=10)
@@ -132,13 +126,9 @@ class UI():
             # self.update_input_plot_data(self.controller.read())
             if self.RECORDING:
                 self.short_term_memory.input_data=self.controller.read()
-                self.short_term_memory.input_image=self.sight.watch_this_screen()
-                self.show_cv()
-                # self.abstraction.image = self.short_term_memory.input_image
-                # self.short_term_memory.input_image=self.abstraction.abstract_edges()
+                self.short_term_memory.input_image=self.sight.watch()
                 self.short_term_memory.remember_actions()
                 self.short_term_memory.remember_screen()
-                # self.short_term_memory.remember_elements()
                 self.short_term_memory.t+=1
             else:
                 pass
@@ -168,12 +158,8 @@ class UI():
 
         self.concretization.concretize_actions()
         self.concretization.concretize_temporal_frame()
-        self.concretization.selected_elements=self.short_term_memory.selected_elements
-        for element in self.short_term_memory.selected_elements:
-            _element=getattr(self.short_term_memory,f'{element}')
-            self.long_term_memory.commit_element_to_memory(_element)
-            self.concretization.concretize_element(_element)
-        self.concretization.concretize_experience()
+        self.concretization.selected_elements=self.long_term_memory.selected_elements
+        # self.concretization.concretize_experience()
         print('Reinitialising....')
         self.__reinit__()
 
@@ -185,13 +171,11 @@ class UI():
     #         input_plot_data.pop(0)
     #     gui.set_value("input_plot", input_plot_data)
     #     input_plot_data.append(self.controller.read())
-
-
     def select_element(self):
         """Select an element on the screen and get the attributes of the image data for that region.
             Creates a new Element object."""
         element = Element()
-        element.input_image=self.sight.watch_this_screen()
+        element.input_image=self.sight.watch()
         element.name=gui.get_value('element_name')
         element.type=gui.get_value('element_type')
         print(f'Available Types:{self.available_types}')
@@ -206,6 +190,11 @@ class UI():
                     cv2.imshow(element.name, element.reference_image_color)
                     if cv2.waitKey(1) & 0xFF == ord('q'):
                         cv2.destroyWindow(element.name)
+                        self.long_term_memory.commit_element_to_memory(element)
+                        pickled=self.ELEMENTS_DIR/f'{element.name}.pickle'
+                        with open(pickled, 'wb') as pickled_element:
+                            pickle.dump(element,pickled_element,protocol=pickle.HIGHEST_PROTOCOL)
+                        print('Done')
                         break
             else:
                 pass
@@ -214,7 +203,7 @@ class UI():
 
     def select_cluster(self):
         cluster = ElementCluster()
-        cluster.input_image=self.sight.watch_this_screen()
+        cluster.input_image=self.sight.watch()
         cluster.name=gui.get_value('element_name')
         cluster.type=gui.get_value('element_type')
         print(f'Available Types:{self.available_types}')
@@ -227,12 +216,17 @@ class UI():
                 self.short_term_memory.selected_elements.append(element)
                 _element=getattr(cluster,element)
                 setattr(self.short_term_memory, element, _element)
+                self.long_term_memory.commit_element_to_memory(_element)
+                pickled=self.ELEMENTS_DIR/f'{element}.pickle'
+                with open(pickled, 'wb') as pickled_element:
+                    pickle.dump(_element,pickled_element,protocol=pickle.HIGHEST_PROTOCOL)
+                print('Done')
         else:
             print('Please enter a name for your element.')
 
     def select_grid(self):
         cluster = ElementCluster()
-        cluster.input_image=self.sight.watch_this_screen()
+        cluster.input_image=self.sight.watch()
         cluster.name=gui.get_value('element_name')
         n=int(gui.get_value('element_sections'))
         cluster.type=gui.get_value('element_type')
@@ -248,6 +242,11 @@ class UI():
                 self.short_term_memory.selected_elements.append(element)
                 _element=getattr(cluster,element)
                 setattr(self.short_term_memory, element, _element)
+                self.long_term_memory.commit_element_to_memory(_element)
+                pickled=self.ELEMENTS_DIR/f'{element}.pickle'
+                with open(pickled, 'wb') as pickled_element:
+                    pickle.dump(_element,pickled_element,protocol=pickle.HIGHEST_PROTOCOL)
+                print('Done')
         else:
             print('Please enter a name for your element.')
 
@@ -264,22 +263,3 @@ class UI():
         else:
             print('Selected Elements list is empty.')
     #TODO: Implement a cleaner method of adding and removing items from the list
-    def load_elements(self):
-        """
-        Load an element from a pickle file and assign their attributes to a new Element object
-        """
-        print('Loading elements...')
-        try:
-            from .load import Load
-            load=Load(self.directory.MEMORY_DIR/'elements')
-            for element in load.selected_elements:
-                print(f'Loading {element}')
-                data = load.DIR/f'{element}.pickle'
-                with open(data,'rb') as pickled_element:
-                    obj = (pickle.load(pickled_element))
-                    obj.element_dir=self.short_term_memory.GAME_DIR/'elements'/obj.name
-                    obj.element_dir.mkdir(parents=True,exist_ok=True) 
-                    setattr(self.short_term_memory, element, obj)
-            self.short_term_memory.selected_elements = load.selected_elements
-        except FileNotFoundError as error:
-            print(f'{error}. Did you forget to save?')

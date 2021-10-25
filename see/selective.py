@@ -16,7 +16,7 @@ class Element(object):
         self.element_dir=None
         self.input_image=None
         self.fromCenter=False
-        self.images = []
+        self.images=[]
         self.values=[]
         self.image_files=[]
         self.bw_image=None
@@ -39,7 +39,7 @@ class Element(object):
     def get_element_abstractions(self):
         """Get some useful information through abstracting attributes of the image."""
         print(f'Region selected: {self.region}')
-        self.reference_image_color = self.see_region()
+        self.reference_image_color = self.sight.watch_this_region(self.region)
         self.abstraction.image=self.reference_image_color
         self.dominant = self.abstraction.abstract_dominant_colors()
         print(f'Dominant color: {self.dominant}')
@@ -50,11 +50,6 @@ class Element(object):
         self.reference_max_bw = self.abstraction.abstract_reference_max_bw()
         print(f'Count of white pixels in reference image: {self.reference_max_bw}')
         print('Done. Showing image:')
-        
-    def remember_element_images(self):
-        """Save screen grabs of selected region and saves the image in short-term memory."""
-        image = self.see_region()
-        self.images.append(image)
     
     def commit_element_images_to_memory(self):
         """Called at the end of a recording session. 
@@ -118,9 +113,9 @@ class Element(object):
         info(f'Creating {bw}')
         cv2.imwrite(bw.as_posix(), self.reference_image_bw)
 
-    def see_region(self):
-        """Take screen-grab of selected region"""
-        return self.sight.watch_this_region(region=self.region)
+    # def see_region(self):
+    #     """Take screen-grab of selected region"""
+    #     return self.sight.watch_this_region(region=self.region)
 
     def pay_attention_to_region(self):
         """Create a new Element object"""
