@@ -91,7 +91,6 @@ class Concretization():
                 self.score.append(element.values)
             else:
                 pass
-        trace()
 
         
     def concretize_experience(self):
@@ -124,6 +123,7 @@ class Concretization():
                 print(f'{element} has no values to merge. Hence, {error}')
                 pass
         try:
+            print('Merging score...')
             self.df_temporal=self.df_temporal.join(scores_df)
         except AttributeError as error:
             print(f'{element} has no values to merge. Hence, {error}')

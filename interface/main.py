@@ -159,12 +159,13 @@ class UI():
         self.long_term_memory.images=self.short_term_memory.images
         self.long_term_memory.commit_images_to_memory()
 
-        self.concretization.concretize_actions()
-        self.concretization.concretize_temporal_frame()
-        self.long_term_memory.concretization=self.concretization
-        self.long_term_memory.commit_elements_to_memory()
         self.concretization.selected_elements=self.long_term_memory.selected_elements
-        self.concretization.concretize_experience()
+        self.long_term_memory.concretization=self.concretization
+
+        self.long_term_memory.concretization.concretize_actions()
+        self.long_term_memory.concretization.concretize_temporal_frame()
+        self.long_term_memory.commit_elements_to_memory()
+        self.long_term_memory.concretization.concretize_experience()
         print('Reinitialising....')
         self.__reinit__()
 

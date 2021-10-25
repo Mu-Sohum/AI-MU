@@ -19,6 +19,7 @@ class Memory():
         self.actions=[]
         self.images=[]
         self.concretization=None
+        self.abstraction=Abstraction()
     
     
     def commit_actions_to_memory(self):
@@ -48,16 +49,18 @@ class Memory():
             if (not image_file == f"{self.GAME}/img_-1.png"):
                 _image_file=self.GAME_DIR.parents[0]/image_file
                 info(f'Image: {_image_file}')
-                cv2.imwrite(_image_file.as_posix(), image)
-            for element in self.selected_elements:
-                _element = getattr(self, element)
-                left=_element.region[0]
-                top=_element.region[1]
-                x=_element.region[2]
-                y=_element.region[3]
-                img = image[top:top+y,left:left+x]
-                _element.abstraction.image = img
-                _element.images.append(img)
+                self.abstraction.image=image
+                edged = self.abstraction.abstract_edges()
+                cv2.imwrite(_image_file.as_posix(), edged)
+                for element in self.selected_elements:
+                    _element = getattr(self, element)
+                    left=_element.region[0]
+                    top=_element.region[1]
+                    x=_element.region[2]
+                    y=_element.region[3]
+                    img = image[top:top+y,left:left+x]
+                    _element.abstraction.image = img
+                    _element.images.append(img)
             else:
                 pass
     
