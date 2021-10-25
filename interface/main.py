@@ -35,11 +35,15 @@ class UI():
 
         self.sight=Sight()
 
+        self.concretization=Concretization()
+        self.concretization.GAME_DIR=self.directory.GAME_DIR
+
         self.short_term_memory=short_term.Memory(self.directory)
         self.short_term_memory.input_image=self.sight.watch()
 
         self.long_term_memory=long_term.Memory(self.directory)
         self.long_term_memory.data_csv=self.directory.GAME_DIR/'data.csv'
+        self.long_term_memory.concretization=self.concretization
 
         self.concretization=Concretization()
         self.concretization.GAME_DIR=self.directory.GAME_DIR
@@ -63,17 +67,16 @@ class UI():
         self.RECORDING = False
 
         self.sight=Sight()
-        self.abstraction=abstract.Abstraction()
+
+        self.concretization=Concretization()
+        self.concretization.GAME_DIR=self.directory.GAME_DIR
 
         self.short_term_memory=short_term.Memory(self.directory)
         self.short_term_memory.input_image=self.sight.watch()
 
         self.long_term_memory=long_term.Memory(self.directory)
-        self.long_term_memory.GAME_DIR=self.directory.GAME_DIR
         self.long_term_memory.data_csv=self.directory.GAME_DIR/'data.csv'
-
-        self.concretization=Concretization()
-        self.concretization.GAME_DIR=self.directory.GAME_DIR
+        self.long_term_memory.concretization=self.concretization
 
         self.pickle = self.directory.MEMORY_DIR/'elements'/'main.pickle'
         self.long_term_memory.load_elements()
@@ -158,8 +161,10 @@ class UI():
 
         self.concretization.concretize_actions()
         self.concretization.concretize_temporal_frame()
+        self.long_term_memory.concretization=self.concretization
+        self.long_term_memory.commit_elements_to_memory()
         self.concretization.selected_elements=self.long_term_memory.selected_elements
-        # self.concretization.concretize_experience()
+        self.concretization.concretize_experience()
         print('Reinitialising....')
         self.__reinit__()
 
@@ -171,6 +176,8 @@ class UI():
     #         input_plot_data.pop(0)
     #     gui.set_value("input_plot", input_plot_data)
     #     input_plot_data.append(self.controller.read())
+
+
     def select_element(self):
         """Select an element on the screen and get the attributes of the image data for that region.
             Creates a new Element object."""
@@ -190,7 +197,7 @@ class UI():
                     cv2.imshow(element.name, element.reference_image_color)
                     if cv2.waitKey(1) & 0xFF == ord('q'):
                         cv2.destroyWindow(element.name)
-                        self.long_term_memory.commit_element_to_memory(element)
+                        element.commit_element_reference_images_to_memory()
                         pickled=self.ELEMENTS_DIR/f'{element.name}.pickle'
                         with open(pickled, 'wb') as pickled_element:
                             pickle.dump(element,pickled_element,protocol=pickle.HIGHEST_PROTOCOL)
@@ -216,7 +223,7 @@ class UI():
                 self.short_term_memory.selected_elements.append(element)
                 _element=getattr(cluster,element)
                 setattr(self.short_term_memory, element, _element)
-                self.long_term_memory.commit_element_to_memory(_element)
+                _element.commit_element_reference_images_to_memory()
                 pickled=self.ELEMENTS_DIR/f'{element}.pickle'
                 with open(pickled, 'wb') as pickled_element:
                     pickle.dump(_element,pickled_element,protocol=pickle.HIGHEST_PROTOCOL)
@@ -242,7 +249,7 @@ class UI():
                 self.short_term_memory.selected_elements.append(element)
                 _element=getattr(cluster,element)
                 setattr(self.short_term_memory, element, _element)
-                self.long_term_memory.commit_element_to_memory(_element)
+                _element.commit_element_reference_images_to_memory()
                 pickled=self.ELEMENTS_DIR/f'{element}.pickle'
                 with open(pickled, 'wb') as pickled_element:
                     pickle.dump(_element,pickled_element,protocol=pickle.HIGHEST_PROTOCOL)

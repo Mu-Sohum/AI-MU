@@ -68,8 +68,8 @@ class Concretization():
 
     def concretize_element(self, element:Element):
         """Create the csv's (of values) for every observed element.
-        input: element: Element object from short_term_memory
-        output: element.name directory with images of that element for each frame.
+        input: element: Element object from long_term_memory
+        output: Path(element.name) directory with images of that element for each frame.
                 element.csv, timestamped dataframe with a single column of the abstracted values
                              of the corresponding image. 
         """
@@ -91,8 +91,7 @@ class Concretization():
                 self.score.append(element.values)
             else:
                 pass
-        else:
-            print('Cluster element')
+        trace()
 
         
     def concretize_experience(self):

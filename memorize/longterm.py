@@ -18,6 +18,7 @@ class Memory():
         self.data_csv=None
         self.actions=[]
         self.images=[]
+        self.concretization=None
     
     
     def commit_actions_to_memory(self):
@@ -59,19 +60,12 @@ class Memory():
                 _element.images.append(img)
             else:
                 pass
+    
+    def commit_elements_to_memory(self):
         for element in self.selected_elements:
             _element=getattr(self,element)
             _element.commit_element_images_to_memory()
-
-
-    def commit_element_to_memory(self, element:Element):
-        """Commit element object to memory.
-            Note: This deals with clusters as well, 
-            because each ElementCluster creates an Element object
-            using one of the selected regions.
-        input: Element object 
-        output: reference_image_color/bw."""
-        element.commit_element_reference_images_to_memory()
+            self.concretization.concretize_element(_element)
     
     def load_elements(self):
         """
