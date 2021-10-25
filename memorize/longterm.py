@@ -38,20 +38,20 @@ class Memory():
     def commit_images_to_memory(self):
         """Commits image data to long term memory.
         input: list -> self.actions from self.short_term_memory
-        output: image_id.png for every frame, where id is the frame iterator.
+        output: image_id.jpg for every frame, where id is the frame iterator.
         """
 
         self.load_elements()
         image_files = np.loadtxt(self.data_csv, delimiter=',', dtype=str, usecols=(0,))
         print('Saving images to longterm memory.....')
         for idx, image_file in enumerate(image_files):
-            image = self.images[idx]
-            if (not image_file == f"{self.GAME}/img_-1.png"):
+            image = cv2.cvtColor(self.images[idx], cv2.COLOR_BGRA2RGB)
+            if (not image_file == f"{self.GAME}/img_-1.jpg"):
                 _image_file=self.GAME_DIR.parents[0]/image_file
                 info(f'Image: {_image_file}')
                 self.abstraction.image=image
-                edged = self.abstraction.abstract_edges()
-                cv2.imwrite(_image_file.as_posix(), edged)
+                # edged = self.abstraction.abstract_edges()
+                cv2.imwrite(_image_file.as_posix(), image)
                 for element in self.selected_elements:
                     _element = getattr(self, element)
                     left=_element.region[0]

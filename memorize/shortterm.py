@@ -18,14 +18,8 @@ class Memory():
         self.input_data=[]
         self.action_data=[]
 
-
-    def remember_screen(self):
-        image = self.input_image
-        self.images.append(image)
-
-
     def remember_actions(self):
-        image_file = f'img_{str(self.t)}.png'
+        image_file = f'img_{str(self.t)}.jpg'
         # write csv line
         com=','
         image_file_string = f'{self.GAME}/{image_file}'+com

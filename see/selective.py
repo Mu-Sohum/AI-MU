@@ -56,7 +56,7 @@ class Element(object):
         Commits images in short-term memory (RAM) to long-term memory (disk).
         Also performs some image transformation depending on Element type."""
         for idx, image in enumerate(self.images):
-            image_file=self.element_dir/f'{self.name}_image_{idx}.png'
+            image_file=self.element_dir/f'{self.name}_image_{idx}.jpg'
             info(f'Image: {image_file}')
             if self.type=='progress_bar':
                 self.process_progress_bar(image, image_file)
@@ -91,8 +91,6 @@ class Element(object):
         img = cv2.resize(constant,(28,28),interpolation=cv2.INTER_LINEAR_EXACT) # 'cause we're using MNIST, we want the images to be [28,28]
         cv2.imwrite(image_file.as_posix(), img)
         count_black=np.sum(img == [0,0,0])
-        print(f'Count black {count_black}')
-        print(f'Max count_black: 2352')
         if not count_black >= 2290 and count_black <= 2352: 
             image = cv2.imread(image_file.as_posix())
             value=self.abstraction.abstract_digit(image=image)
@@ -105,11 +103,11 @@ class Element(object):
             Note: If you're creating a progress_bar element, make sure that you select the bar,
             when it is full."""
         # Define and create the full color reference image.
-        color=self.element_dir/f'{self.name}_reference_image_color.png'
+        color=self.element_dir/f'{self.name}_reference_image_color.jpg'
         info(f'Creating {color}')
         cv2.imwrite(color.as_posix(), self.reference_image_color)
         # Define and create the black and white transformed image
-        bw=self.element_dir/f'{self.name}_reference_image_bw.png'
+        bw=self.element_dir/f'{self.name}_reference_image_bw.jpg'
         info(f'Creating {bw}')
         cv2.imwrite(bw.as_posix(), self.reference_image_bw)
 

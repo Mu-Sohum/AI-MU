@@ -129,9 +129,8 @@ class UI():
             # self.update_input_plot_data(self.controller.read())
             if self.RECORDING:
                 self.short_term_memory.input_data=self.controller.read()
-                self.short_term_memory.input_image=self.sight.watch()
                 self.short_term_memory.remember_actions()
-                self.short_term_memory.remember_screen()
+                self.short_term_memory.images.append(self.sight.watch())
                 self.short_term_memory.t+=1
             else:
                 pass
