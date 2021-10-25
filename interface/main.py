@@ -1,6 +1,7 @@
 # External
 from pdb import set_trace as trace
 from logging import info
+import queue
 from cv2 import imshow as show
 import dearpygui.dearpygui as gui
 from .configure import GameDirectory
@@ -13,6 +14,7 @@ import pickle
 # Internal
 from see.vision import Sight
 from see.selective import Element, ElementCluster
+from multiprocessing import Process, Queue
 import memorize.shortterm as short_term
 import memorize.longterm as long_term
 import understand.abstract as abstract
@@ -30,7 +32,8 @@ class UI():
         # self.controller=Controller()
         self.controller = PS4Controller(interface="/dev/input/js0", connecting_using_ds4drv=False)
         self.VIEW = False
-        self.RECORDING = False
+        self.queue=Queue()
+        self.RECORDING = Process(target=self.start_recording, args=(self.queue,))
         self.viewport = gui.create_viewport(title='AI-MU', width=800, height=600)
 
         self.sight=Sight()
@@ -110,7 +113,7 @@ class UI():
             gui.add_same_line(spacing=10)
             gui.add_button(id='load_elements',label="Load Elements",width=130,callback=self.long_term_memory.load_elements)
             #RECORD
-            gui.add_button(id='record',label="Record",width=130,callback=self.start_recording)
+            gui.add_button(id='record',label="Record",width=130,callback=self.RECORDING.start())
             gui.add_same_line(spacing=10)
             gui.add_button(id='stop',label="Stop Recording",width=130,callback=self.stop_recording)
             #SHOW FIXME: This doesn't work on linux.
@@ -126,26 +129,21 @@ class UI():
         gui.set_primary_window('master', True)
         # /Mainloop
         while gui.is_dearpygui_running():
-            # self.update_input_plot_data(self.controller.read())
-            if self.RECORDING:
-                self.short_term_memory.input_data=self.controller.read()
-                self.short_term_memory.remember_actions()
-                self.short_term_memory.images.append(self.sight.watch())
-                self.short_term_memory.t+=1
-            else:
-                pass
             gui.render_dearpygui_frame()
         gui.cleanup_dearpygui()
 
     # Recording
-    def start_recording(self):
+    def start_recording(self, queue):
         print('RECORDING...')
-        self.RECORDING=True
+        while True:
+            self.short_term_memory.input_data=self.controller.read()
+            self.short_term_memory.remember_actions()
+            self.short_term_memory.images=np.append(self.short_term_memory.images, self.sight.watch())
+            self.short_term_memory.t+=1
+
     def stop_recording(self):
         print('STOPPED RECORDING.')
-        self.RECORDING=False
-        self.commit_to_memory()
-        info('Committing to memory...')
+        self.RECORDING.terminate()
 
     def commit_to_memory(self):
         """Take all short term memory objects and convert them to their long-term forms

@@ -17,7 +17,7 @@ class Memory():
         self.MEMORY_DIR=directory.MEMORY_DIR
         self.data_csv=None
         self.actions=[]
-        self.images=[]
+        self.images=np.array([])
         self.concretization=None
         self.abstraction=Abstraction()
     
@@ -60,7 +60,7 @@ class Memory():
                     y=_element.region[3]
                     img = image[top:top+y,left:left+x]
                     _element.abstraction.image = img
-                    _element.images.append(img)
+                    _element.images=np.append(_element.images,img)
             else:
                 pass
     

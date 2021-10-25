@@ -37,7 +37,7 @@ class Game:
         self.num_samples=len(self.imageFiles)
 
         # Output variables
-        self.images = []
+        .jpg = []
         self.actions = self.joystick_values
 
     # prepare training data
