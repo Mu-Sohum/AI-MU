@@ -4,6 +4,7 @@ import logging
 from logging import info
 import cv2
 from time import time
+from collections import deque
 
 class Memory():
     def __init__(self, directory):
@@ -11,12 +12,12 @@ class Memory():
         self.GAME=directory.GAME
         self.selected_elements=[]
         self.input_image=None
-        self.images=np.array([])
+        self.images=[]
         self.t=0
         self.timestamps=[]
         self.tick=time()
         self.input_data=[]
-        self.action_data=np.array([])
+        self.action_data=[]
 
     def remember_actions(self):
         image_file = f'img_{str(self.t)}.jpg'

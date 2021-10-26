@@ -16,7 +16,7 @@ class Element(object):
         self.element_dir=None
         self.input_image=None
         self.fromCenter=False
-        self.images=np.array([])
+        self.images=[]
         self.values=[]
         self.image_files=[]
         self.bw_image=None
@@ -30,9 +30,9 @@ class Element(object):
         """Reinitialise (called before saving Element as pickle)."""
         self.input_image=None
         self.fromCenter=False
-        self.images = np.array()
+        self.images = []
         self.values=[]
-        self.image_files=np.array([])
+        self.image_files=[]
         self.bw_image=None
         self.abstraction=Abstraction()
 

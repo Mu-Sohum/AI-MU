@@ -6,6 +6,7 @@ import mss
 from pdb import set_trace as trace
 from fastgrab._linux_x11 import screenshot
 import pylab
+from collections import deque
 
 class Sight():
     """Sight class
@@ -28,6 +29,7 @@ class Sight():
         x, y, width, height = self.monitor[0],self.monitor[1],1920,1080
         img = np.zeros((height, width, 4), 'uint8')
         screenshot(x,y,img)
+        
         return img
 
     
