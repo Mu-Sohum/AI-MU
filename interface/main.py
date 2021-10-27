@@ -129,7 +129,8 @@ class UI():
             try:
                 while self.RECORDING == True:
                     self.short_term_memory.t+=1
-                    self.short_term_memory.images.append(self.sight.watch())
+                    result,encimg=cv2.imencode('.jpg',self.sight.watch(),self.sight.encode_param)
+                    self.short_term_memory.images.append(encimg)
                     self.short_term_memory.input_data=self.controller.read()
                     self.short_term_memory.remember_actions()
             except KeyboardInterrupt:

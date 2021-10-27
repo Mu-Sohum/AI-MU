@@ -51,21 +51,19 @@ class Element(object):
         print(f'Count of white pixels in reference image: {self.reference_max_bw}')
         print('Done. Showing image:')
     
-    def commit_element_images_to_memory(self):
+    def commit_element_image_to_memory(self, idx, image):
         """Called at the end of a recording session. 
         Commits images in short-term memory (RAM) to long-term memory (disk).
-        Also performs some image transformation depending on Element type."""
-        for idx, image in enumerate(self.images):
-            image_file=self.element_dir/f'{self.name}_image_{idx}.jpg'
-            info(f'Image: {image_file}')
-            if self.type=='progress_bar':
-                self.process_progress_bar(image, image_file)
-            elif self.type == 'score':
-                self.process_score(image, image_file)
-            else:
-                self.image_files.append(image_file)
-                cv2.imwrite(image_file.as_posix(), image)
-        print(f'Values: {self.values}')
+        Also performs some image transformations depending on Element type."""
+        image_file=self.element_dir/f'{self.name}_image_{idx}.jpg'
+        info(f'Image: {image_file}')
+        if self.type=='progress_bar':
+            self.process_progress_bar(image, image_file)
+        elif self.type == 'score':
+            self.process_score(image, image_file)
+        else:
+            self.image_files.append(image_file)
+            cv2.imwrite(image_file.as_posix(), image)
 
     def process_progress_bar(self, image, image_file):
         """Process a progress bar in order to derive its current "fullness value"

@@ -17,6 +17,7 @@ class Sight():
         with mss.mss() as sct:
             self.mon=sct.monitors[1]
             self.monitor=(self.mon['left'],self.mon['top'],1920, 1080)
+            self.encode_param=[int(cv2.IMWRITE_JPEG_QUALITY),90]
 
 
     def watch(self):
@@ -29,7 +30,6 @@ class Sight():
         x, y, width, height = self.monitor[0],self.monitor[1],1920,1080
         img = np.zeros((height, width, 4), 'uint8')
         screenshot(x,y,img)
-        
         return img
 
     

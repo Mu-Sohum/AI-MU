@@ -48,26 +48,23 @@ class Memory():
         for idx, image_file in enumerate(image_files):
             print(f'Image {idx}')
             try:
-                image = cv2.cvtColor(self.images[idx], cv2.COLOR_BGRA2RGB)
+                image = cv2.cvtColor(cv2.imdecode(self.images[idx],1), cv2.COLOR_BGRA2RGB)
             except:
                 trace()
             if (not image_file == f"{self.GAME}/img_-1.jpg") and (not image_file == f"{self.GAME}/img_0.jpg"):
                 _image_file=self.GAME_DIR.parents[0]/image_file
-                info(f'Image: {_image_file}')
                 self.abstraction.image=image
                 edged = self.abstraction.abstract_edges()
                 cv2.imwrite(_image_file.as_posix(), edged)
                 for element in self.selected_elements:
                     _element = getattr(self, element)
-                    print(f'Started {_element.name}. Type: {_element.type}')
                     left=_element.region[0]
                     top=_element.region[1]
                     x=_element.region[2]
                     y=_element.region[3]
                     img = image[top:top+y,left:left+x]
                     _element.abstraction.image = img
-                    _element.images.append(img)
-                    print(f'Finished {_element.name}')
+                    _element.commit_element_image_to_memory(idx,img)
             else:
                 pass
     
@@ -76,8 +73,6 @@ class Memory():
         for element in self.selected_elements:
             _element=getattr(self,element)
             print(f'Started {_element.name}. Type: {_element.type}')
-            print(f'Element images length: {len(_element.images)}')
-            _element.commit_element_images_to_memory()
             self.concretization.concretize_element(_element)
             print('Done.')
 
