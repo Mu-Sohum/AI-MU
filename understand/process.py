@@ -68,8 +68,8 @@ class Concretization():
 
     def concretize_element(self, element:Element):
         """Create the csv's (of values) for every observed element.
-        input: element: Element object from short_term_memory
-        output: element.name directory with images of that element for each frame.
+        input: element: Element object from long_term_memory
+        output: Path(element.name) directory with images of that element for each frame.
                 element.csv, timestamped dataframe with a single column of the abstracted values
                              of the corresponding image. 
         """
@@ -91,15 +91,6 @@ class Concretization():
                 self.score.append(element.values)
             else:
                 pass
-        else:
-            print('Cluster element')
-        ELEMENTS_DIR=self.GAME_DIR.parents[1]/'elements'
-        ELEMENTS_DIR.mkdir(parents=True,exist_ok=True)
-        pickled=ELEMENTS_DIR/f'{element.name}.pickle'
-        with open(pickled, 'wb') as pickled_element:
-            element.reset_memory()
-            pickle.dump(element,pickled_element,protocol=pickle.HIGHEST_PROTOCOL)
-        print('Done')
 
         
     def concretize_experience(self):
@@ -132,6 +123,7 @@ class Concretization():
                 print(f'{element} has no values to merge. Hence, {error}')
                 pass
         try:
+            print('Merging score...')
             self.df_temporal=self.df_temporal.join(scores_df)
         except AttributeError as error:
             print(f'{element} has no values to merge. Hence, {error}')

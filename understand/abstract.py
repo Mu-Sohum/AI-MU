@@ -133,7 +133,7 @@ class Abstraction():
         
         self.bw_image=np.where(np.all((self.image == self.palette[0]) , axis=-1, keepdims=True), white, black)
         THIS_DIR=Path(__file__).parents[0]
-        file=THIS_DIR/'bar.png'
+        file=THIS_DIR/'bar.jpg'
         cv2.imwrite(file.as_posix(), self.bw_image)
         
             

@@ -23,7 +23,7 @@ GAME=input('Game number: ')
 LABEL=input('Action: ')
 label=input('Label: ')
 imid=input('Image ID: ')
-FILE_DIR=APP_DIR / 'data' / f'GAME_{GAME}' / f'{LABEL}' / f'H7-{label}{imid}.png'
+FILE_DIR=APP_DIR / 'data' / f'GAME_{GAME}' / f'{LABEL}' / f'H7-{label}{imid}.jpg'
 FILE=FILE_DIR.as_posix()
 print(f'Selected file: {FILE}')
 print('Performing inference...')
