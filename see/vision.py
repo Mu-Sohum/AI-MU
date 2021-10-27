@@ -4,38 +4,33 @@ import logging
 from logging import info
 import mss
 from pdb import set_trace as trace
+from fastgrab._linux_x11 import screenshot
+import pylab
+from collections import deque
 
 class Sight():
     """Sight class
     Contains all of the functions which deal with obtaining visual data from the screen.
     """
-    def __init__(self, OS=''):
+    def __init__(self):
         """Default settings """
-        if OS == 'windows':
-            self.monitor={"top": 0, "left": 0, "width": 1920, "height": 1080}
-            self.OS='windows'
-        else:
-            self.monitor={"top": 0, "left": 0, "width": 1920, "height": 1080}
-            self.OS='Linux'
+        with mss.mss() as sct:
+            self.mon=sct.monitors[1]
+            self.monitor=(self.mon['left'],self.mon['top'],1920, 1080)
+            self.encode_param=[int(cv2.IMWRITE_JPEG_QUALITY),90]
 
 
-    def watch_this_screen(self):
+    def watch(self):
         """Take a screenshot of the defined screen.
-            input: dict, region ("top":off_x, "left":y_off, "width":x, "height":y) OR none 
             
             By default, region draws a 1080p rectangle from the top left corner
             of your main display.
-
-            returns cv2 cvtColor(Blue Green Red Alpha to Reg Green Blue) image
         """
-        with mss.mss() as sct:
-            if self.OS == 'windows':
-                img = np.array(sct.grab(self.monitor))
-            else:
-                self.mon=sct.monitors[1]
-                self.monitor={"top": self.mon['top'], "left": self.mon['left'], "width": 1920, "height": 1080}
-                img = np.array(sct.grab(self.monitor))
-        return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)
+        # take a full screen screenshot
+        x, y, width, height = self.monitor[0],self.monitor[1],1920,1080
+        img = np.zeros((height, width, 4), 'uint8')
+        screenshot(x,y,img)
+        return img
 
     
     def watch_this_region(self, region, OS=''):
@@ -54,13 +49,8 @@ class Sight():
                 img = np.array(sct.grab(region))
             else:
                 mon=self.mon
-                # print(self.mon)
                 top=mon['top']+region[1]
-                # print(f'TOP:{top}')
                 left=mon['left']+region[0]
-                # print(f'LEFT: {left}')
-                # print(f'WIDTH: {region[2]}')
-                # print(f'HEIGHT: {region[3]}')
                 region={"top": top, "left": left, "width": region[2], "height": region[3]}
                 img = np.array(sct.grab(region))
             return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)

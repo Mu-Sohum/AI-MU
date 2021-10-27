@@ -18,7 +18,7 @@ class Abstraction():
         self.image=None
         self.df=DF()
         self.temporal_frame=DF()
-        self.digit_classifier=self.load_digit_classifier()
+        self.digit_classifier=None
 
     def abstract_dominant_colors(self, n_colors=3,n_return=1):
         """Abstract the dominant color in an image
@@ -133,7 +133,7 @@ class Abstraction():
         
         self.bw_image=np.where(np.all((self.image == self.palette[0]) , axis=-1, keepdims=True), white, black)
         THIS_DIR=Path(__file__).parents[0]
-        file=THIS_DIR/'bar.png'
+        file=THIS_DIR/'bar.jpg'
         cv2.imwrite(file.as_posix(), self.bw_image)
         
             

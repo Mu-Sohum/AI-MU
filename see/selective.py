@@ -16,7 +16,7 @@ class Element(object):
         self.element_dir=None
         self.input_image=None
         self.fromCenter=False
-        self.images = []
+        self.images=[]
         self.values=[]
         self.image_files=[]
         self.bw_image=None
@@ -39,7 +39,7 @@ class Element(object):
     def get_element_abstractions(self):
         """Get some useful information through abstracting attributes of the image."""
         print(f'Region selected: {self.region}')
-        self.reference_image_color = self.see_region()
+        self.reference_image_color = self.sight.watch_this_region(self.region)
         self.abstraction.image=self.reference_image_color
         self.dominant = self.abstraction.abstract_dominant_colors()
         print(f'Dominant color: {self.dominant}')
@@ -50,27 +50,20 @@ class Element(object):
         self.reference_max_bw = self.abstraction.abstract_reference_max_bw()
         print(f'Count of white pixels in reference image: {self.reference_max_bw}')
         print('Done. Showing image:')
-        
-    def remember_element_images(self):
-        """Save screen grabs of selected region and saves the image in short-term memory."""
-        image = self.see_region()
-        self.images.append(image)
     
-    def commit_element_images_to_memory(self):
+    def commit_element_image_to_memory(self, idx, image):
         """Called at the end of a recording session. 
         Commits images in short-term memory (RAM) to long-term memory (disk).
-        Also performs some image transformation depending on Element type."""
-        for idx, image in enumerate(self.images):
-            image_file=self.element_dir/f'{self.name}_image_{idx}.png'
-            info(f'Image: {image_file}')
-            if self.type=='progress_bar':
-                self.process_progress_bar(image, image_file)
-            elif self.type == 'score':
-                self.process_score(image, image_file)
-            else:
-                self.image_files.append(image_file)
-                cv2.imwrite(image_file.as_posix(), image)
-        print(f'Values: {self.values}')
+        Also performs some image transformations depending on Element type."""
+        image_file=self.element_dir/f'{self.name}_image_{idx}.jpg'
+        info(f'Image: {image_file}')
+        if self.type=='progress_bar':
+            self.process_progress_bar(image, image_file)
+        elif self.type == 'score':
+            self.process_score(image, image_file)
+        else:
+            self.image_files.append(image_file)
+            cv2.imwrite(image_file.as_posix(), image)
 
     def process_progress_bar(self, image, image_file):
         """Process a progress bar in order to derive its current "fullness value"
@@ -96,8 +89,6 @@ class Element(object):
         img = cv2.resize(constant,(28,28),interpolation=cv2.INTER_LINEAR_EXACT) # 'cause we're using MNIST, we want the images to be [28,28]
         cv2.imwrite(image_file.as_posix(), img)
         count_black=np.sum(img == [0,0,0])
-        print(f'Count black {count_black}')
-        print(f'Max count_black: 2352')
         if not count_black >= 2290 and count_black <= 2352: 
             image = cv2.imread(image_file.as_posix())
             value=self.abstraction.abstract_digit(image=image)
@@ -110,17 +101,17 @@ class Element(object):
             Note: If you're creating a progress_bar element, make sure that you select the bar,
             when it is full."""
         # Define and create the full color reference image.
-        color=self.element_dir/f'{self.name}_reference_image_color.png'
+        color=self.element_dir/f'{self.name}_reference_image_color.jpg'
         info(f'Creating {color}')
         cv2.imwrite(color.as_posix(), self.reference_image_color)
         # Define and create the black and white transformed image
-        bw=self.element_dir/f'{self.name}_reference_image_bw.png'
+        bw=self.element_dir/f'{self.name}_reference_image_bw.jpg'
         info(f'Creating {bw}')
         cv2.imwrite(bw.as_posix(), self.reference_image_bw)
 
-    def see_region(self):
-        """Take screen-grab of selected region"""
-        return self.sight.watch_this_region(region=self.region)
+    # def see_region(self):
+    #     """Take screen-grab of selected region"""
+    #     return self.sight.watch_this_region(region=self.region)
 
     def pay_attention_to_region(self):
         """Create a new Element object"""
